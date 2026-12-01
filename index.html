@@ -391,6 +391,14 @@ body[data-theme=dark] .dp-f button{background:rgba(255,255,255,.06)}
 .dp-sheet .dp-d{height:44px;font-size:15px}.dp-sheet .dp-g.mo .dp-d{height:52px}
 @keyframes dpUp{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.dp,.dp.dp-sheet,.dp-scrim{animation:none}}
+/* ---- Сотув ойнаси: «Қўшимча» тугмаси (2026-12-01) ---- */
+.more-t{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;margin-top:16px;padding:12px 14px;border:1px dashed rgba(15,110,128,.35);border-radius:14px;background:transparent;cursor:pointer;font:inherit;color:var(--ink);text-align:left;transition:background-color .2s,border-color .2s}
+.more-t:hover{background:rgba(15,110,128,.06);border-color:rgba(15,110,128,.55)}
+.more-t>span:first-child{font-weight:600;font-size:14px}
+.more-t>svg{margin-left:auto;transition:transform .2s;color:var(--a1)}.more-t.on>svg{transform:rotate(90deg)}
+.more-t.on{border-style:solid;background:rgba(15,110,128,.05)}
+body[data-theme=dark] .more-t{border-color:rgba(127,224,238,.3)}body[data-theme=dark] .more-t:hover,body[data-theme=dark] .more-t.on{background:rgba(127,224,238,.06)}
+@media (max-width:600px){.more-t>.mut{display:none}}
 </style>
 </head>
 <body>
@@ -564,7 +572,9 @@ var VIEWREQ={dage:['sell','pay_in','reports','client_admin','pay_check'],sage:['
   pays:['pay_in','pay_check','reports'],exp:['expense','reports'],cash:['cash','cash_admin','reports'],bank:['bank'],otk:['see_otk'],own:['owner'],audit:['audit'],pchk:['reports'],pmon:['reports'],ract:['reports','sell','pay_in'],dhist:['reports','pay_in','client_admin','pay_check'],cpt:['reports','pay_in','client_admin','pay_check','suppliers'],stt:['salary_all'],mflow:['cash_admin','bank','reports'],day:['day_close','cash','reports'],
   pnl:['reports'],trend:['reports'],mov:['reports'],rexp:['reports'],rprod:['reports'],rcli:['reports'],rsell:['reports'],assets:['balance'],settings:[]};
 function canCount(){ return role()==='admin' || role()==='sklad'; }
-function allowed(v){ if(isAdmin()) return true; var r=VIEWREQ[v]; if(!r) return true; return r.some(function(k){ return perm(k); }); }
+/* Сотувчи фақат ўз ишига керакли бўлимларни кўради (2026-12-01) */
+var SELLER_VIEWS=['home','pos','saleForm','sales','ret','retForm','dlv','calc','clients','debtors','client','pays','exp','cash','products','stock','salary','settings'];
+function allowed(v){ if(isAdmin()) return true; if(role()==='editor' && SELLER_VIEWS.indexOf(v)<0) return false; var r=VIEWREQ[v]; if(!r) return true; return r.some(function(k){ return perm(k); }); }
 function myBranches(){ return (S.me.branch==='all' || S.me.role==='admin') ? ['f1','f2'] : [S.me.branch]; }
 function svgI(d,size){ return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"></path></svg>'; }
 function ib(name, label){ return svgI(ICONS[name],16)+'<span>'+label+'</span>'; }
@@ -596,7 +606,7 @@ function applyBoot(b){
   b.products.forEach(function(p){ S.pmap[p.code]=p; });
   S.stock = {}; b.stock.forEach(function(r){ S.stock[r.code+'|'+r.branch]=r; });
   S.clients = b.clients; S.cmap = {}; b.clients.forEach(function(c){ S.cmap[c.id]=c; });
-  S.users = b.users; S.suppliers = b.suppliers; S.expCats = b.expCats; S.usd = b.usd||0; S.neg = b.neg||'admin'; S.lastSold = b.lastSold||{}; S.uroles = b.uroles||{}; S.comm = b.comm||{}; S.drivers = b.drivers||[]; S.agents = b.agents||[]; S.pieces = b.pieces||[]; S.lastPurch = b.lastPurch||{};
+  S.users = b.users; S.suppliers = b.suppliers; S.expCats = b.expCats; S.usd = b.usd||0; S.neg = b.neg||'admin'; S.lastSold = b.lastSold||{}; S.uroles = b.uroles||{}; S.comm = b.comm||{}; S.drivers = b.drivers||[]; S.agents = b.agents||[]; S.pieces = b.pieces||[]; S.lastPurch = b.lastPurch||{}; S.ownDebts = !!b.ownDebts;
   var pl = S.products.filter(function(p){ return p.active!=='йўқ'; }).map(function(p){ return '<option value="'+esc(p.code+' — '+p.name)+'"></option>'; }).join('');
   var cl = S.clients.map(function(c){ return '<option value="'+esc(c.name)+'"></option>'; }).join('');
   var sl = S.suppliers.map(function(c){ return '<option value="'+esc(c)+'"></option>'; }).join('');
@@ -1155,16 +1165,25 @@ function leadersCard(L){
   return '<div class="card"><h2>Сотувчилар рейтинги — '+mLabel(thisMonth())+'</h2><table class="lead"><tbody>'+L.map(function(x,i){ var pr=x.plan>0?Math.min(100,x.base/x.plan*100):0;
     return '<tr class="'+(x.me?'me':'')+'"><td class="rk">'+(i+1)+'</td><td><b>'+esc(x.name)+'</b>'+(x.me?' <span class="pill info">сиз</span>':'')+'<div class="bar" style="margin-top:5px"><i style="width:'+(x.base/mx*100).toFixed(0)+'%;background:'+(i===0?'var(--a2)':'var(--a1)')+'"></i></div><div class="mut sm" style="margin-top:3px">'+x.cnt+' та сотув'+(x.today?' · бугун '+fM(x.today):'')+(x.plan>0?' · план '+pr.toFixed(0)+'%':'')+'</div></td><td class="n"><b>'+fM(x.base)+'</b><div class="mut sm">тушган пул</div></td></tr>'; }).join('')+'</tbody></table></div>';
 }
+/* Сотувчининг бош саҳифаси: бугунги сотувлари, ўз қарздорлари, ойлик режа ва ойлиги, кассадаги пул (2026-12-01) */
 function vHomeSeller(){
   topActs('', null); loadingView();
-  Promise.all([loadLeaders(), loadList('sales', thisMonth()+'-01', today())]).then(function(r){
-    var L=r[0], my=L.filter(function(x){ return x.me; })[0]||{base:0,cnt:0,sold:0,today:0,plan:0}, rank=L.indexOf(my)+1, td=0, tdn=0;
-    r[1].forEach(function(x){ if(!x.void && x.date===today() && x.seller===S.me.name){ td+=x.total; tdn++; } });
-    var pr=my.plan>0?Math.min(100,my.base/my.plan*100):0;
+  var soft=function(p){ return p.catch(function(){ return null; }); }, brs=myBranches();
+  Promise.all([loadList('sales', thisMonth()+'-01', today()), soft(api('salary', S.token, thisMonth())), soft(loadLeaders())].concat(brs.map(function(b){ return soft(api('cashReport', S.token, today(), today(), b)); }))).then(function(r){
+    var me=S.me.name, sal=r[1]&&r[1].list?r[1].list.filter(function(x){ return x.name===me; })[0]:null, L=r[2]||[], rank=0, td={n:0,t:0,naqd:0,card:0,perech:0,qarz:0};
+    L.forEach(function(x,i){ if(x.me) rank=i+1; });
+    (r[0]||[]).forEach(function(x){ if(x.void || x.date!==today() || x.seller!==me) return; td.n++; td.t+=x.total; td.naqd+=x.naqd||0; td.card+=(x.plastik||0)+(x.click||0); td.perech+=x.perech||0; td.qarz+=x.qarz||0; });
     var h='<div class="ctrl"><button class="btn acc" data-go="pos">'+ib('pos','Касса')+'</button><button class="btn pri" data-go="saleForm">+ Сотув</button><button class="btn" id="hPay">Тўлов қабул қилиш</button></div>';
-    h+='<section class="kpis"><div class="kpi"><span class="l">Бугун сиз сотдингиз</span><span class="v">'+fmt(td)+'</span><span class="d">'+tdn+' та сотув</span></div><div class="kpi"><span class="l">Ой бўйича тушган пул</span><span class="v">'+fmt(my.base)+'</span><span class="d">'+(rank?rank+'-ўриндасиз · ':'')+my.cnt+' та сотув</span></div>'+(my.plan>0?'<div class="kpi"><span class="l">План</span><span class="v">'+pr.toFixed(0)+'%</span><div class="bar" style="margin:4px 0"><i style="width:'+pr.toFixed(0)+'%;background:'+(pr>=100?'var(--pos)':'var(--a2)')+'"></i></div><span class="d">'+(my.base>=my.plan?'бажарилди ✓':'яна '+fmt(my.plan-my.base))+'</span></div>':'')+'</section>';
-    var od=S.clients.filter(function(c){ return c.over>0; }).sort(function(a,b){ return b.odays-a.odays; }).slice(0,6);
-    h+='<div class="row2">'+leadersCard(L)+'<div class="card"><h2>Муддати ўтган қарзлар</h2>'+(od.length?'<table><tbody>'+od.map(function(c){ return '<tr class="click" data-cid="'+esc(c.id)+'"><td><b>'+esc(c.name)+'</b><div class="sm neg">'+c.odays+' кун кечикди</div></td><td class="n neg"><b>'+fmt(c.over)+'</b></td></tr>'; }).join('')+'</tbody></table>':'<div class="mut">Кечиккан қарз йўқ 👍</div>')+'</div></div>';
+    var parts=[['Нақд',td.naqd],['Пластик/Click',td.card],['Перечисление',td.perech],['Қарзга',td.qarz]].filter(function(p){ return p[1]>0; }).map(function(p){ return p[0]+' '+fM(p[1]); }).join(' · ');
+    h+='<section class="kpis"><div class="kpi click" data-go="sales"><span class="l">Бугун сиз сотдингиз</span><span class="v">'+fmt(td.t)+'</span><span class="d">'+td.n+' та сотув'+(parts?' · '+parts:'')+'</span></div>';
+    if(sal){ var pr=sal.plan>0?Math.min(100,sal.base/sal.plan*100):0;
+      h+='<div class="kpi click" data-go="salary"><span class="l">Ой режаси'+(rank?' · '+rank+'-ўрин':'')+'</span>'+(sal.plan>0?'<span class="v">'+pr.toFixed(0)+'%</span><div class="bar" style="margin:4px 0"><i style="width:'+pr.toFixed(0)+'%;background:'+(pr>=100?'var(--pos)':'var(--a2)')+'"></i></div><span class="d">'+fmt(sal.base)+' / '+fmt(sal.plan)+(sal.base>=sal.plan?' · бажарилди ✓':' · яна '+fmt(sal.plan-sal.base))+'</span>':'<span class="v">'+fmt(sal.base)+'</span><span class="d">тушган пул · режа қўйилмаган</span>')+'</div>';
+      h+='<div class="kpi click" data-go="salary"><span class="l">Шу ойги ойлигингиз</span><span class="v">'+fmt(sal.accrued)+'</span><span class="d">'+(sal.adv||sal.paid?'олдингиз '+fmt(sal.adv+sal.paid)+' · ':'')+'қолди '+fmt(sal.left)+'</span></div>'; }
+    var cash=brs.map(function(b,i){ var c=r[3+i]; return c?[b,c.close]:null; }).filter(Boolean);
+    if(cash.length) h+='<div class="kpi click" data-go="cash"><span class="l">Кассадаги нақд пул</span><span class="v">'+fmt(cash.reduce(function(a,c){ return a+c[1]; },0))+'</span><span class="d">'+(cash.length>1?cash.map(function(c){ return BR[c[0]]+' '+fM(c[1]); }).join(' · '):BR[cash[0][0]])+'</span></div>';
+    h+='</section>';
+    var dl=S.clients.filter(function(c){ return c.debt>0; }).sort(function(a,b){ return (b.over>0)-(a.over>0) || b.odays-a.odays || b.debt-a.debt; }), dsum=dl.reduce(function(a,c){ return a+c.debt; },0);
+    h+='<div class="card"><h2 style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Сизнинг қарздорларингиз</span><span class="mut" style="font-weight:500">'+dl.length+' мижоз · '+fmt(dsum)+'</span></h2>'+(dl.length?'<table><tbody>'+dl.slice(0,12).map(function(c){ return '<tr class="click" data-cid="'+esc(c.id)+'"><td><b>'+esc(c.name)+'</b>'+(c.over>0?'<div class="sm neg">'+c.odays+' кун кечикди · '+fmt(c.over)+'</div>':(c.phone?'<div class="mut sm">'+esc(c.phone)+'</div>':''))+'</td><td class="n'+(c.over>0?' neg':'')+'"><b>'+fmt(c.debt)+'</b></td></tr>'; }).join('')+'</tbody></table>'+(dl.length>12?'<div style="margin-top:10px"><button class="btn sm" data-go="debtors">Ҳаммаси ('+dl.length+')</button></div>':''):'<div class="mut">Сизда қарздор мижоз йўқ 👍</div>')+'</div>';
     setView(h); bindGo($('view'));
     $('hPay').onclick=function(){ payForm(''); };
     $('view').querySelectorAll('[data-cid]').forEach(function(tr){ tr.onclick=function(){ openClient(tr.dataset.cid); }; });
@@ -1382,7 +1401,7 @@ function saleHeadFields(f){
   var h='<div class="grid-f">';
   h+='<label class="f">Мижоз<input class="inp" id="fClient" list="clist" placeholder="Номи (янги бўлса ўзи қўшилади)" value="'+esc(f.client)+'"></label>';
   if(!perm('sell_as')) f.seller=S.me.name;
-  h+='<label class="f">Сотувчи'+(perm('sell_as')?'<select class="inp" id="fSeller">'+S.users.map(function(u){ return '<option'+(u===f.seller?' selected':'')+'>'+esc(u)+'</option>'; }).join('')+'</select>':'<input class="inp" id="fSeller" value="'+esc(S.me.name)+'" disabled>')+'</label>';
+  h+=perm('sell_as')?'<label class="f">Сотувчи<select class="inp" id="fSeller">'+S.users.map(function(u){ return '<option'+(u===f.seller?' selected':'')+'>'+esc(u)+'</option>'; }).join('')+'</select></label>':'<input type="hidden" id="fSeller" value="'+esc(S.me.name)+'">';
   h+='<label class="f">Филиал<select class="inp" id="fBranch">'+branchOpts(f.branch)+'</select></label>';
   h+='<label class="f">Сана<input class="inp" type="date" id="fDate" value="'+f.date+'"></label>';
   return h+'</div><div id="cDebt" class="sm" style="margin-top:6px"></div>';
@@ -1427,7 +1446,7 @@ function bindDlv(f, upd){
 function payBox(f){
   var h='<div class="row2" style="margin-top:14px"><div><div class="grid-f">';
   ['naqd','plastik','click','perech'].forEach(function(k){ h+='<label class="f">'+METHODS[k]+'<input class="inp money" inputmode="numeric" data-pay="'+k+'" value="'+(f[k]!==''?fmt(f[k]):'')+'" placeholder="0"></label>'; });
-  h+='</div><label class="f" style="margin-top:12px">Қарз бўлса — тўлов муддати<input class="inp" type="date" id="fDue" data-clearable value="'+esc(f.due||'')+'"></label>'+(f.multi?'<label class="f" style="margin-top:12px">Пул қайси филиалга тушди<select class="inp" id="fPayBr">'+branchOpts(f.payBranch||f.branch,['f1','f2'])+'</select></label>':'')+'<label class="f" style="margin-top:12px">Изоҳ<input class="inp" id="fNote" value="'+esc(f.note)+'"></label></div>';
+  h+='</div>'+(f.multi?'<label class="f" style="margin-top:12px">Пул қайси филиалга тушди<select class="inp" id="fPayBr">'+branchOpts(f.payBranch||f.branch,['f1','f2'])+'</select></label>':'')+'</div>';
   h+='<div class="totals card" style="background:var(--soft)"><div class="totrow"><span>Товарлар</span><span id="tGross">0</span></div><div class="totrow" style="align-items:center"><span>Чегирма</span><input class="inp money" id="fDisc" inputmode="numeric" placeholder="0" style="width:140px;height:34px" value="'+(f.disc?fmt(f.disc):'')+'"></div><div class="totrow" id="tDlvRow" style="display:none"><span>Доставка</span><span id="tDlv">0</span></div><div class="chips" style="justify-content:flex-end"><span class="mut sm" style="align-self:center">Яхлитлаш:</span><button type="button" class="chip" data-rnd="1000">1 минг</button><button type="button" class="chip" data-rnd="5000">5 минг</button><button type="button" class="chip" data-rnd="10000">10 минг</button><button type="button" class="chip" data-rnd="0">йўқ</button></div><div class="totrow"><span>Жами</span><span class="big" id="tTotal">0</span></div><div class="totrow" id="tOtkRow" style="display:none"><span>Откат <span class="mut sm">(мижозга кўринмайди)</span></span><span id="tOtk" class="neg">0</span></div><div class="totrow"><span>Тўланди</span><span id="tPaid">0</span></div><div class="totrow"><span>Қарзга</span><b id="tQarz">0</b></div>'+'<div class="ctrl"><button type="button" class="btn" id="allCash">Ҳаммаси нақд</button><button type="button" class="btn pri" id="saveBtn" style="flex:1">'+(f.editId?'Ўзгаришни сақлаш':'Сотувни сақлаш')+'</button></div></div></div>';
   return h;
 }
@@ -1436,9 +1455,15 @@ function drawSaleForm(){
   topActs((f.pos?'<button class="btn" type="button" data-go="saleForm">Оддий форма</button>':(f.editId?'':'<button class="btn acc" type="button" data-go="pos">'+ib('pos','Касса')+'</button>'))+'<button class="btn" type="button" data-go="sales">'+ib('back','Журнал')+'</button>', function(){ $('topActs').querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ go(b.dataset.go, b.dataset.go!=='sales'); }; }); });
   if(f.multi && !f.b2){ f.b2={kind:'sale', branch:otherBr(f.branch), lines:[{code:'',unit:'',qty:'',price:''}], box:'lines2'}; }
   var secT=function(br){ return '<h3 style="font-size:14px;margin:16px 0 8px;display:flex;align-items:center;gap:8px">'+(f.multi?'<span class="pill info">'+BR[br]+'</span> товарлари':'Товарлар')+(f.pos?' <span class="mut sm" style="font-weight:400">— ўнгдаги рўйхатдан босиб қўшинг</span>':'')+'</h3>'; };
-  var left='<div class="card">'+saleHeadFields(f)+secT(f.branch)+'<div class="lines" id="lines"></div><div class="ctrl" style="margin-top:10px"><button type="button" class="btn" id="addLine">+ Товар қўшиш</button>'+(canMulti(f)&&!f.multi?'<button type="button" class="btn" id="addBr2">+ '+BR[otherBr(f.branch)]+'дан ҳам товар қўшиш</button>':'')+'</div>';
+  var left='<div class="card">'+saleHeadFields(f)+secT(f.branch)+'<div class="lines" id="lines"></div><div class="ctrl" style="margin-top:10px"><button type="button" class="btn" id="addLine">+ Товар қўшиш</button></div>';
   if(f.multi) left+='<div style="border-top:2px dashed var(--line);margin-top:16px"></div>'+secT(f.b2.branch)+(f.pos?'<button type="button" class="btn acc pkbtn" data-pk="2" style="width:100%;height:46px;margin-bottom:10px">+ Рўйхатдан товар танлаш</button>':'')+'<div class="lines" id="lines2"></div><div class="ctrl" style="margin-top:10px"><button type="button" class="btn" id="addLine2">+ Товар қўшиш</button><button type="button" class="btn danger" id="delBr2">'+BR[f.b2.branch]+' бўлимини олиб ташлаш</button></div><div class="mut sm" style="margin-top:6px">Сақлаганда ҳар филиал учун алоҳида сотув ёзилади ва улар бир-бирига боғланади. Мижоз қарзи битта бўлади.</div>';
-  left+=otkBox(f)+dlvBox(f)+payBox(f)+'</div>';
+  /* Қўшимча: откат, доставка, 2-филиал, қарз муддати, изоҳ — бир тугма ортида (2026-12-01) */
+  if(f.more===undefined) f.more=!!(f.otkOn || (f.dlv&&f.dlv.on) || f.multi || f.due || f.note);
+  var tags=[f.otkOn?'откат':'', (f.dlv&&f.dlv.on)?'доставка':'', f.multi?BR[f.b2.branch]:'', f.due?'муддат '+dLabel(f.due):'', f.note?'изоҳ':''].filter(Boolean);
+  left+='<button type="button" class="more-t'+(f.more?' on':'')+'" id="moreT"><span>Қўшимча</span><span class="mut sm">откат, доставка, '+BR[otherBr(f.branch)]+'дан товар, қарз муддати, изоҳ</span>'+(tags.length?'<span class="pill info">'+esc(tags.join(' · '))+'</span>':'')+svgI(ICONS.chev,16)+'</button>';
+  left+='<div id="moreBox"'+(f.more?'':' style="display:none"')+'>'+(canMulti(f)&&!f.multi?'<div class="ctrl" style="margin-top:12px"><button type="button" class="btn" id="addBr2">+ '+BR[otherBr(f.branch)]+'дан ҳам товар қўшиш</button></div>':'')+otkBox(f)+dlvBox(f)
+    +'<div class="grid-f" style="margin-top:14px"><label class="f">Қарз бўлса — тўлов муддати<input class="inp" type="date" id="fDue" data-clearable value="'+esc(f.due||'')+'"></label><label class="f">Изоҳ<input class="inp" id="fNote" value="'+esc(f.note)+'"></label></div></div>';
+  left+=payBox(f)+'</div>';
   if(f.pos){
     left=left.replace('<div class="lines" id="lines"></div>','<button type="button" class="btn acc pkbtn" data-pk="1" style="width:100%;height:46px;margin-bottom:10px">+ Рўйхатдан товар танлаш</button><div class="lines" id="lines"></div>');
     h='<div class="posg"><div>'+left+'</div><div class="card pick"><div class="pk-close" style="justify-content:space-between;align-items:center"><b>Товар танланг</b><button class="icon-btn" type="button" id="pkClose" aria-label="Ёпиш">'+svgI(ICONS.close,18)+'</button></div><input class="inp" id="pkQ" placeholder="Товар қидириш: код ёки ном" value="'+esc(S.pkq||'')+'"><div class="chips" id="pkG"></div><div class="plist" id="pkL"></div></div></div>';
@@ -1447,6 +1472,7 @@ function drawSaleForm(){
   drawLines(f); var upd=function(){ saleTotals(f); }; bindLines(f, upd);
   if(f.multi){ drawLines(f.b2); bindLines(f.b2, upd); $('addLine2').onclick=function(){ addLineBtn(f.b2); }; $('delBr2').onclick=function(){ f.multi=false; f.b2=null; S.pkT='1'; drawSaleForm(); }; $('fPayBr').onchange=function(){ f.payBranch=this.value; }; }
   if($('addBr2')) $('addBr2').onclick=function(){ f.multi=true; f.payBranch=f.branch; drawSaleForm(); };
+  $('moreT').onclick=function(){ f.more=!f.more; this.classList.toggle('on', f.more); $('moreBox').style.display=f.more?'':'none'; };
   bindDlv(f, upd);
   if($('oOn')) $('oOn').onchange=function(){ f.otkOn=this.checked; if(f.b2) f.b2.otkOn=f.otkOn; if(f.otkOn && !f.agent) f.agent=f.client||''; drawSaleForm(); };
   if($('oAgent')) $('oAgent').oninput=function(){ f.agent=this.value; };
@@ -1957,6 +1983,7 @@ function drawClientList(debtOnly){
     .sort(function(a,b){ return debtOnly ? (st.f.o ? b.odays-a.odays : b.debt-a.debt) : a.name.localeCompare(b.name); }); };
   var draw=function(){ var list=rows(), tot=0, ov=0, n30=0; list.forEach(function(c){ if(c.debt>0) tot+=c.debt; ov+=c.over||0; if(c.odays>30) n30++; });
     var t='';
+    if(debtOnly && S.ownDebts) t+='<div class="toolbar" style="border-top:1px solid var(--line)"><span class="pill info">Фақат сиз сотган қарзлар кўрсатилган</span></div>';
     if(debtOnly) t+='<div class="toolbar" style="border-top:1px solid var(--line)"><div class="chips"><button type="button" class="chip'+(!st.f.o?' on':'')+'" data-ov="">Ҳамма қарздорлар</button><button type="button" class="chip'+(st.f.o?' on':'')+'" data-ov="1">Муддати ўтганлар</button></div><span class="sm">Жами қарз: <b class="neg">'+fmt(tot)+'</b> · шундан кечиккан: <b class="neg">'+fmt(ov)+'</b>'+(n30?' · 30 кундан ортиқ: <b>'+n30+'</b> та':'')+'</span></div>';
     t+='<div class="tbl"><table class="jt cards"><thead><tr><th>Мижоз</th><th>Телефон</th><th>Охирги сотув</th><th class="n">Қарзи</th>'+(debtOnly?'<th class="n">Кечиккан</th>':'')+'<th></th></tr></thead><tbody>';
     if(!list.length) t+='<tr><td colspan="6" class="empty">'+(debtOnly?(st.f.o?'Муддати ўтган қарз йўқ.':'Қарздор йўқ.'):'Мижоз йўқ. Сотувда мижоз номини ёзсангиз, ўзи қўшилади.')+'</td></tr>';
