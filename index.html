@@ -798,7 +798,12 @@ function xls(name, heads, rows){
 
 /* ---------- journals ---------- */
 var J = {};
-function jst(kind){ return J[kind] || (J[kind]={from:thisMonth()+'-01', to:today(), q:'', f:{}, st:'all', page:1, per:50, stage:kind==='sales'?'active':''}); }
+function jst(kind){ return J[kind] || (J[kind]={from:thisMonth()+'-01', to:today(), q:'', f:{}, st:'all', page:1, per:100, stage:kind==='sales'?'active':''}); }
+/* Устун ва фильтр номи: рус тилида — iBox сўзи (ru), бошқа тилда — ўзбекча (t) луғат орқали */
+function cT(k){ return LANG==='ru' && k.ru ? k.ru : k.t; }
+function cTh(k){ return LANG==='ru' && k.ru ? '<span data-noi18n>'+esc(k.ru)+'</span>' : k.t; }
+function paidAtSale(x){ return (x.naqd||0)+(x.plastik||0)+(x.click||0)+(x.perech||0); }
+function payWays(x){ var w=['naqd','plastik','click','perech'].filter(function(k){ return (x[k]||0)>0; }).map(function(k){ return METHODS[k]||k; }); return w.length ? w.join(', ') : 'Қарзга'; }
 var STG={ship:['Юклаш керак','warn'],road:['Йўлда','info'],gone:['Кетди','warn'],paid:['Пули тушди','ok'],void:['Бекор','']};
 var STGT=[['active','Фаол'],['ship','Отгрузка'],['road','Йўлда'],['gone','Кетди'],['paid','Пули тушди (архив)'],['void','Бекор'],['all','Ҳаммаси']];
 function stageOf(x){ if(x.void) return 'void'; var d=x.dlv, ds=d?d.status:'done';
@@ -809,11 +814,14 @@ function payStatus(x){ if(x.void) return '<span class="pill">Бекор</span>';
 var JC = {
   sales: {name:'Сотувлар', create:['saleForm','+ Сотув'],
     search:function(x){ return docNo(x)+' '+x.clientName+' '+x.note+' '+x.items.map(function(i){ return i.name+' '+i.code; }).join(' '); },
-    filters:[{k:'seller',t:'Сотувчи',get:function(x){ return x.seller; }},{k:'pay',t:'Тўлов',opts:[['paid','Тўланган'],['debt','Қарзи бор']],get:function(x){ return (x.rem!=null?x.rem:x.qarz)>0?'debt':'paid'; }}],
-    cols:function(){ var c=[{t:'Сана',v:function(x){ return dLabel(x.date); }},{t:'Мижоз',v:function(x){ return x.clientName||'—'; },h:function(x){ return '<b>'+esc(x.clientName||'—')+'</b>'+(x.grp?' <span class="pill info" title="Икки филиалдан бирга сотув">бирга</span>':'')+(x.dlv?' <span class="pill" title="Доставка">🚚 '+(DLVS[x.dlv.status]||DLVS.wait)[0]+'</span>':''); }},{t:'Сотувчи',v:function(x){ return x.seller; }},{t:'Филиал',v:function(x){ return BR[x.branch]; }},
-      {t:'Чегирма',n:1,s:1,v:function(x){ return x.disc||0; },h:function(x){ return x.disc?'<span class="mut">'+fmt(x.disc)+'</span>':''; }},{t:'Сумма',n:1,s:1,v:function(x){ return x.total; }}];
-      if(perm('see_otk')) c.push({t:'Откат',n:1,s:1,v:function(x){ return x.otk||0; },h:function(x){ return x.otk?'<span class="neg" title="'+esc(x.agent||'')+'">'+fmt(x.otk)+'</span>':''; }}); 
-      c.push({t:'Қолган қарз',n:1,s:1,v:function(x){ return x.void?0:(x.rem!=null?x.rem:x.qarz); },cl:function(x){ return (x.rem!=null?x.rem:x.qarz)>0?'neg':'mut'; }},{t:'Ҳолати',v:function(x){ return STG[stageOf(x)][0]; },h:stagePill}); return c; }},
+    /* 2026-12-09: устунлар iBox «Отгрузки» тартибида: Дата, Клиент, Сумма, Оплачено, Статус, Способ оплаты, Ответственный, Рабочее место (+ ўзимизники: чегирма, откат, қолган қарз) */
+    filters:[{k:'seller',t:'Сотувчи',ru:'Ответственный',get:function(x){ return x.seller; }},{k:'agent',t:'Откатчи',ru:'Посредник',get:function(x){ return perm('see_otk')?(x.agent||''):''; }},{k:'pay',t:'Тўлов',ru:'Оплата',opts:[['paid','Тўланган'],['debt','Қарзи бор']],get:function(x){ return (x.rem!=null?x.rem:x.qarz)>0?'debt':'paid'; }}],
+    cols:function(){ var c=[{t:'Сана',ru:'Дата отгрузки',v:function(x){ return dLabel(x.date); }},{t:'Мижоз',ru:'Клиент',v:function(x){ return x.clientName||'—'; },h:function(x){ return '<b>'+esc(x.clientName||'—')+'</b>'+(x.grp?' <span class="pill info" title="Икки филиалдан бирга сотув">бирга</span>':'')+(x.dlv?' <span class="pill" title="Доставка">🚚 '+(DLVS[x.dlv.status]||DLVS.wait)[0]+'</span>':''); }},
+      {t:'Сумма',ru:'Сумма',n:1,s:1,v:function(x){ return x.total; }},{t:'Тўланди',ru:'Оплачено',n:1,s:1,v:function(x){ return x.void?0:paidAtSale(x); },h:function(x){ var p=paidAtSale(x); return p?fmt(p):''; }},
+      {t:'Ҳолати',ru:'Статус',v:function(x){ return STG[stageOf(x)][0]; },h:stagePill},{t:'Тўлов тури',ru:'Способ оплаты',v:payWays},{t:'Сотувчи',ru:'Ответственный',v:function(x){ return x.seller; }},{t:'Филиал',ru:'Рабочее место',v:function(x){ return BR[x.branch]; }},
+      {t:'Чегирма',ru:'Скидка',n:1,s:1,v:function(x){ return x.disc||0; },h:function(x){ return x.disc?'<span class="mut">'+fmt(x.disc)+'</span>':''; }}];
+      if(perm('see_otk')) c.push({t:'Откат',ru:'Откат',n:1,s:1,v:function(x){ return x.otk||0; },h:function(x){ return x.otk?'<span class="neg" title="'+esc(x.agent||'')+'">'+fmt(x.otk)+'</span>':''; }});
+      c.push({t:'Қолган қарз',ru:'Остаток долга',n:1,s:1,v:function(x){ return x.void?0:(x.rem!=null?x.rem:x.qarz); },cl:function(x){ return (x.rem!=null?x.rem:x.qarz)>0?'neg':'mut'; }}); return c; }},
   ret: {name:'Қайтаришлар', search:function(x){ return docNo(x)+' '+x.clientName+' '+x.saleNo+' '+x.items.map(function(i){ return i.name; }).join(' '); },
     filters:[{k:'seller',t:'Сотувчи',get:function(x){ return x.seller; }}],
     cols:function(){ return [{t:'Сана',v:function(x){ return dLabel(x.date); }},{t:'Тури',v:function(x){ return x.exSale?'Алмаштириш':'Қайтариш'; },h:function(x){ return x.exSale?'<span class="pill info">Алмаштириш</span>':'<span class="pill">Қайтариш</span>'; }},{t:'Сотув №',v:function(x){ return x.saleNo||''; }},{t:'Мижоз',v:function(x){ return x.clientName||'—'; },b:1},{t:'Сотилган → қабул',v:function(x){ var t=x.to||x.branch; return BR[x.branch]+(t!==x.branch?' → '+BR[t]:''); }},
@@ -822,20 +830,21 @@ var JC = {
     filters:[{k:'supplier',t:'Таъминотчи',get:function(x){ return x.supplier; }}],
     cols:function(){ return [{t:'Сана',v:function(x){ return dLabel(x.date); }},{t:'Таъминотчи',v:function(x){ return x.supplier||'—'; },b:1},{t:'Приход №',v:function(x){ return x.purchNo||''; }},{t:'Филиал',v:function(x){ return BR[x.branch]; }},{t:'Товар',n:1,v:function(x){ return x.items.length; }},{t:'Сумма (сўм)',n:1,s:1,v:function(x){ return x.total; }},{t:'Ким',v:function(x){ return x.user; }}]; }},
   purch: {name:'Приходлар', create:['purchForm','+ Приход'], search:function(x){ return docNo(x)+' '+x.supplier+' '+x.note+' '+x.items.map(function(i){ return i.name+' '+i.code; }).join(' '); },
-    filters:[{k:'supplier',t:'Таъминотчи',get:function(x){ return x.supplier; }},{k:'cur',t:'Валюта',opts:[['UZS','Сўм'],['USD','Доллар']],get:function(x){ return x.cur||'UZS'; }}],
-    cols:function(){ return [{t:'Сана',v:function(x){ return dLabel(x.date); }},{t:'Таъминотчи',v:function(x){ return x.supplier||'—'; },b:1},{t:'Филиал',v:function(x){ return BR[x.branch]; }},{t:'Товар',n:1,v:function(x){ return x.items.length; }},
-      {t:'Валютада',n:1,v:function(x){ return x.cur==='USD'?fu(x.totalCur)+' $':''; },raw:1},{t:'Сумма (сўм)',n:1,s:1,v:function(x){ return x.total; }},{t:'Қарзга',n:1,v:function(x){ return x.cur==='USD'?fu(x.totalCur-(x.paid||0))+' $':fmt(x.total-(x.paid||0)); },raw:1,cl:function(x){ return (x.cur==='USD'?x.totalCur-(x.paid||0):x.total-(x.paid||0))>0.001?'neg':'mut'; }},{t:'Ким',v:function(x){ return x.user; }}]; }},
+    filters:[{k:'supplier',t:'Таъминотчи',ru:'Поставщик',get:function(x){ return x.supplier; }},{k:'user',t:'Ким',ru:'Ответственный',get:function(x){ return x.user; }},{k:'cur',t:'Валюта',ru:'Валюта',opts:[['UZS','Сўм'],['USD','Доллар']],get:function(x){ return x.cur||'UZS'; }}],
+    cols:function(){ return [{t:'Сана',ru:'Дата закупки',v:function(x){ return dLabel(x.date); }},{t:'Таъминотчи',ru:'Поставщик',v:function(x){ return x.supplier||'—'; },b:1},
+      {t:'Валютада',ru:'Сумма в валюте',n:1,v:function(x){ return x.cur==='USD'?fu(x.totalCur)+' $':''; },raw:1},{t:'Сумма (сўм)',ru:'Сумма (сум)',n:1,s:1,v:function(x){ return x.total; }},{t:'Ҳолати',ru:'Статус',v:function(x){ return x.void?'Бекор':'Қабул қилинди'; },h:function(x){ return x.void?'<span class="pill">Бекор</span>':'<span class="pill ok">Қабул қилинди</span>'; }},
+      {t:'Қарзга',ru:'Долг',n:1,v:function(x){ return x.cur==='USD'?fu(x.totalCur-(x.paid||0))+' $':fmt(x.total-(x.paid||0)); },raw:1,cl:function(x){ return (x.cur==='USD'?x.totalCur-(x.paid||0):x.total-(x.paid||0))>0.001?'neg':'mut'; }},{t:'Филиал',ru:'Склад',v:function(x){ return BR[x.branch]; }},{t:'Товар',ru:'Позиций',n:1,v:function(x){ return x.items.length; }},{t:'Ким',ru:'Ответственный',v:function(x){ return x.user; }}]; }},
   transf: {name:'Кўчиришлар', create:['transfForm','+ Кўчириш'], search:function(x){ return docNo(x)+' '+x.note+' '+x.items.map(function(i){ return i.name+' '+i.code; }).join(' '); },
     filters:[], cols:function(){ var c=[{t:'Сана',v:function(x){ return dLabel(x.date); }},{t:'Қаердан → қаерга',v:function(x){ return BR[x.from]+' → '+BR[x.to]; },b:1},{t:'Ҳолати',v:function(x){ return x.st==='road'?'Йўлда':'Қабул қилинди'; },h:function(x){ return x.st==='road'?'<span class="pill warn">Йўлда</span>':'<span class="pill ok">Қабул қилинди</span>'+(x.lost?' <span class="pill warn">камомад</span>':''); }},{t:'Товар',n:1,v:function(x){ return x.items.length; }}];
       if(perm('see_cost')) c.push({t:'Қиймати',n:1,s:1,v:function(x){ return x.value; }}); c.push({t:'Изоҳ',v:function(x){ return x.note; }},{t:'Ким',v:function(x){ return x.user; }}); return c; }},
   pays: {name:'Тўловлар', create:['payNew','+ Тўлов қабул қилиш'], search:function(x){ return docNo(x)+' '+x.clientName+' '+x.note; },
-    filters:[{k:'method',t:'Тури',opts:Object.keys(METHODS).map(function(k){ return [k,METHODS[k]]; }),get:function(x){ return x.method; }},{k:'chk',t:'Перечисление',opts:[['no','Текширилмаган'],['yes','Текширилган']],get:function(x){ return x.method!=='perech'?'':(x.chk?'yes':'no'); }}],
-    cols:function(){ return [{t:'Сана',v:function(x){ return dLabel(x.date); }},{t:'Мижоз',v:function(x){ return x.clientName; },b:1},{t:'Филиал',v:function(x){ return BR[x.branch]; }},{t:'Тури',v:function(x){ return METHODS[x.method]||x.method; }},
-      {t:'Сумма',n:1,s:1,v:function(x){ return x.amount; }},{t:'Платёжка',v:function(x){ return x.pdoc?('№'+x.pdoc+(x.pdate?' '+dLabel(x.pdate):'')+(x.payer?' · '+x.payer:'')):''; }},{t:'Текширилди',v:function(x){ return x.method!=='perech'?'':(x.chk?'Ҳа':'Йўқ'); },h:function(x){ return x.method!=='perech'?'':(x.chk?'<span class="pill ok">✓ банкда бор</span>':'<span class="pill warn">текширилмаган</span>'); }},{t:'Ким',v:function(x){ return x.user; }}]; }},
+    filters:[{k:'method',t:'Тури',ru:'Касса',opts:Object.keys(METHODS).map(function(k){ return [k,METHODS[k]]; }),get:function(x){ return x.method; }},{k:'user',t:'Ким',ru:'Создал',get:function(x){ return x.user; }},{k:'chk',t:'Перечисление',ru:'Перечисление',opts:[['no','Текширилмаган'],['yes','Текширилган']],get:function(x){ return x.method!=='perech'?'':(x.chk?'yes':'no'); }}],
+    cols:function(){ return [{t:'Сана',ru:'Дата',v:function(x){ return dLabel(x.date); }},{t:'Мижоз',ru:'От кого',v:function(x){ return x.clientName; },b:1},{t:'Сумма',ru:'Сумма',n:1,s:1,v:function(x){ return x.amount; }},{t:'Тури',ru:'Касса',v:function(x){ return METHODS[x.method]||x.method; }},
+      {t:'Платёжка',ru:'Платёжка',v:function(x){ return x.pdoc?('№'+x.pdoc+(x.pdate?' '+dLabel(x.pdate):'')+(x.payer?' · '+x.payer:'')):''; }},{t:'Текширилди',ru:'Проверено',v:function(x){ return x.method!=='perech'?'':(x.chk?'Ҳа':'Йўқ'); },h:function(x){ return x.method!=='perech'?'':(x.chk?'<span class="pill ok">✓ банкда бор</span>':'<span class="pill warn">текширилмаган</span>'); }},{t:'Филиал',ru:'Рабочее место',v:function(x){ return BR[x.branch]; }},{t:'Ким',ru:'Ответственный',v:function(x){ return x.user; }}]; }},
   exp: {name:'Харажатлар', create:['expNew','+ Харажат'], search:function(x){ return docNo(x)+' '+x.category+' '+x.note; },
-    filters:[{k:'category',t:'Тури',get:function(x){ return x.category; }}],
-    cols:function(){ return [{t:'Сана',v:function(x){ return dLabel(x.date); }},{t:'Тури',v:function(x){ return x.category; },b:1},{t:'Филиал',v:function(x){ return BR[x.branch]; }},
-      {t:'Сумма',n:1,s:1,v:function(x){ return x.amount; }},{t:'Изоҳ',v:function(x){ return x.note; }},{t:'Ким',v:function(x){ return x.user; }}]; }}
+    filters:[{k:'category',t:'Тури',ru:'Тип расхода',get:function(x){ return x.category; }},{k:'user',t:'Ким',ru:'Создал',get:function(x){ return x.user; }}],
+    cols:function(){ return [{t:'Сана',ru:'Дата',v:function(x){ return dLabel(x.date); }},{t:'Тури',ru:'Тип расхода',v:function(x){ return x.category; },b:1},
+      {t:'Сумма',ru:'Сумма',n:1,s:1,v:function(x){ return x.amount; }},{t:'Тўлов тури',ru:'Способ оплаты',v:function(x){ return x.method?(METHODS[x.method]||x.method):'Нақд'; }},{t:'Изоҳ',ru:'Примечание',v:function(x){ return x.note; }},{t:'Филиал',ru:'Рабочее место',v:function(x){ return BR[x.branch]; }},{t:'Ким',ru:'Создал',v:function(x){ return x.user; }}]; }}
 };
 function journal(kind){
   var c=JC[kind], st=jst(kind);
@@ -864,8 +873,8 @@ function drawJournal(kind, list){
   h+='<input class="inp grow" id="jq" placeholder="Қидириш: №, мижоз, товар…" value="'+esc(st.q)+'">';
   h+='<input class="inp" type="date" id="jfrom" value="'+st.from+'" aria-label="Бошланиш санаси"><span class="mut">—</span><input class="inp" type="date" id="jto" value="'+st.to+'" aria-label="Тугаш санаси">';
   c.filters.forEach(function(f){
-    var opts=f.opts; if(!opts){ var m={}; list.forEach(function(x){ var v=f.get(x); if(v) m[v]=1; }); opts=Object.keys(m).sort().map(function(v){ return [v,v]; }); }
-    h+='<select class="inp" data-jf="'+f.k+'" aria-label="'+f.t+'"><option value="">'+f.t+': ҳаммаси</option>'+opts.map(function(o){ return '<option value="'+esc(o[0])+'"'+(st.f[f.k]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select>';
+    var opts=f.opts; if(!opts){ var m={}; list.forEach(function(x){ var v=f.get(x); if(v) m[v]=1; }); opts=Object.keys(m).sort().map(function(v){ return [v,v]; }); if(!opts.length) return; }
+    h+='<select class="inp" data-jf="'+f.k+'" aria-label="'+esc(cT(f))+'"><option value="">'+(LANG==='ru'&&f.ru?f.ru+': все':f.t+': ҳаммаси')+'</option>'+opts.map(function(o){ return '<option value="'+esc(o[0])+'"'+(st.f[f.k]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select>';
   });
   h+='<select class="inp" id="jst" aria-label="Ҳолат"><option value="all"'+(st.st==='all'?' selected':'')+'>Ҳаммаси</option><option value="act"'+(st.st==='act'?' selected':'')+'>Фаол</option><option value="void"'+(st.st==='void'?' selected':'')+'>Бекор қилинган</option></select>';
   h+='<button class="btn sm" type="button" id="jreset" title="Фильтрни тозалаш">Тозалаш</button><button class="btn sm" type="button" id="jxls">'+ib('xls','Excel')+'</button>';
@@ -884,7 +893,7 @@ function drawJournal(kind, list){
   $('view').querySelectorAll('[data-jf]').forEach(function(s){ s.onchange=function(){ st.f[s.dataset.jf]=s.value; st.page=1; redraw(); }; });
   $('jreset').onclick=function(){ J[kind]=null; journal(kind); };
   $('jxls').onclick=function(){ var cols=c.cols(), rows=jFiltered(kind,list);
-    xls(c.name+' '+st.from+'_'+st.to, ['№'].concat(cols.map(function(k){ return k.t; })), rows.map(function(x){ return [docNo(x)].concat(cols.map(function(k){ var v=k.v(x); return v==null?'':v; })); })); };
+    xls(c.name+' '+st.from+'_'+st.to, [LANG==='ru'?'Номер':'№'].concat(cols.map(cT)), rows.map(function(x){ return [docNo(x)].concat(cols.map(function(k){ var v=k.v(x); return v==null?'':v; })); })); };
   redraw();
 }
 function drawJTable(kind, list){
@@ -895,7 +904,7 @@ function drawJTable(kind, list){
   var pr=rows.slice((st.page-1)*st.per, st.page*st.per);
   var iD=-1,iM=-1,iS=-1; cols.forEach(function(k,i){ if(iD<0&&k.t==='Сана') iD=i; if(iM<0&&k.b) iM=i; }); cols.forEach(function(k,i){ if(iS<0&&(k.t==='Сумма'||k.t==='Жами')) iS=i; }); cols.forEach(function(k,i){ if(iS<0&&k.s&&!k.h) iS=i; }); cols.forEach(function(k,i){ if(iS<0&&k.s) iS=i; }); if(iM<0) iM=iD===0?1:0;
   var mc=function(k,i){ return i===iD?' c-date':(i===iM?' c-main':(i===iS?' c-money':(k.h?' c-tag':' c-x'))); };
-  var h='<div class="tbl"><table class="jt cards"><thead><tr><th>№</th>'+cols.map(function(k){ return '<th'+(k.n?' class="n"':'')+'>'+k.t+'</th>'; }).join('')+'</tr></thead><tbody>';
+  var h='<div class="tbl"><table class="jt cards"><thead><tr><th>'+(LANG==='ru'?'<span data-noi18n>Номер</span>':'№')+'</th>'+cols.map(function(k){ return '<th'+(k.n?' class="n"':'')+'>'+cTh(k)+'</th>'; }).join('')+'</tr></thead><tbody>';
   if(!pr.length) h+='<tr><td colspan="'+(cols.length+1)+'" class="empty">Ҳужжат топилмади. Санани ёки фильтрни ўзгартириб кўринг.</td></tr>';
   pr.forEach(function(x){
     h+='<tr class="click'+(x.void?' void':'')+(S.drawer===x.id?' sel':'')+'" data-id="'+esc(x.id)+'"><td>'+noCell(x)+'</td>';
