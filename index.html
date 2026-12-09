@@ -1694,15 +1694,16 @@ function vPurchForm(){
   if(!S.form || S.form.kind!=='purch') S.form=newForm('purch');
   var f=S.form, h='<div class="card"><div class="grid-f">';
   backTo('purch','Приходлар');
-  h+='<label class="f">Сана<input class="inp" type="date" id="fDate" value="'+f.date+'"></label>';
-  h+='<label class="f">Филиал (омбор)<select class="inp" id="fBranch">'+branchOpts(f.branch)+'</select></label>';
-  h+='<label class="f">Таъминотчи<input class="inp" id="fSup" list="slist" value="'+esc(f.supplier)+'"></label>';
-  h+='<label class="f">Валюта<select class="inp" id="fCur"><option value="UZS"'+(f.cur!=='USD'?' selected':'')+'>Сўм</option><option value="USD"'+(f.cur==='USD'?' selected':'')+'>Доллар ($)</option></select></label>';
-  h+='<label class="f'+(f.cur==='USD'?'':' hidden')+'" id="rateBox">Курс (1 $ = … сўм)<input class="inp money" id="fRate" inputmode="numeric" value="'+(f.rate?fmt(f.rate):'')+'"></label>';
-  h+='<label class="f">Изоҳ<input class="inp" id="fNote" value="'+esc(f.note)+'"></label></div>';
-  h+='<h3 style="font-size:14px;margin:16px 0 8px">Товарлар (нарх — келган нарх, 1 ўлчов учун'+(f.cur==='USD'?', долларда':'')+')</h3><div class="lines" id="lines"></div>';
-  h+='<div class="ctrl" style="margin-top:12px;justify-content:space-between"><button type="button" class="btn" id="addLine">+ Товар қўшиш</button><div class="ctrl"><span>Жами: <b class="big" id="tTotal">0</b> <span class="mut" id="tUzs"></span></span><button type="button" class="btn pri" id="saveBtn">Приходни сақлаш</button></div></div>';
-  h+='<div class="grid-f" style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)"><label class="f">Юк ташиш, тушириш харажати (сўм)<input class="inp money" id="fExtra" inputmode="numeric" value="'+(f.extra?fmt(f.extra):'')+'" placeholder="0"></label><label class="f">Таъминотчига ҳозир тўланди'+(f.cur==='USD'?' ($)':'')+'<input class="inp money" id="fPaid" inputmode="decimal" value="'+esc(f.paid||'')+'" placeholder="0 — ҳаммаси қарзга"></label><label class="f">Тўлов тури<select class="inp" id="fPm">'+Object.keys(METHODS).map(function(k){ return '<option value="'+k+'"'+(f.pmethod===k?' selected':'')+'>'+METHODS[k]+'</option>'; }).join('')+'</select></label><div class="f" style="justify-content:flex-end"><span class="mut sm">Таъминотчидан қарзга қолади:</span><b id="tDebt" class="neg">0</b></div></div>';
+  /* 2026-12-09: тартиб iBox «Закупка» каби — Поставщик, Дата закупки, Валюта документа, Склад; пастда Примечание, тўлов, Сохранить / Отменить */
+  h+='<label class="f">'+Rl('Таъминотчи','Поставщик *')+'<input class="inp" id="fSup" list="slist" value="'+esc(f.supplier)+'"></label>';
+  h+='<label class="f">'+Rl('Сана','Дата закупки')+'<input class="inp" type="date" id="fDate" value="'+f.date+'"></label>';
+  h+='<label class="f">'+Rl('Валюта','Валюта документа')+'<select class="inp" id="fCur"><option value="UZS"'+(f.cur!=='USD'?' selected':'')+'>Сўм</option><option value="USD"'+(f.cur==='USD'?' selected':'')+'>Доллар ($)</option></select></label>';
+  h+='<label class="f'+(f.cur==='USD'?'':' hidden')+'" id="rateBox">'+Rl('Курс (1 $ = … сўм)','Курс (1 $ = … сум)')+'<input class="inp money" id="fRate" inputmode="numeric" value="'+(f.rate?fmt(f.rate):'')+'"></label>';
+  h+='<label class="f">'+Rl('Филиал (омбор)','Склад')+'<select class="inp" id="fBranch">'+branchOpts(f.branch)+'</select></label></div>';
+  h+='<h3 style="font-size:14px;margin:16px 0 8px">'+Rl('Товарлар (нарх — келган нарх, 1 ўлчов учун'+(f.cur==='USD'?', долларда':'')+')','Товары (цена закупки за единицу'+(f.cur==='USD'?', в долларах':'')+')')+'</h3>'+linesHead(f)+'<div class="lines" id="lines"></div>';
+  h+='<div class="ctrl" style="margin-top:12px"><button type="button" class="btn" id="addLine">+ Товар қўшиш</button></div>';
+  h+='<div class="grid-f" style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)"><label class="f" style="grid-column:1/-1">'+Rl('Изоҳ','Примечание')+'<input class="inp" id="fNote" value="'+esc(f.note)+'"></label><label class="f">'+Rl('Юк ташиш, тушириш харажати (сўм)','Доставка и разгрузка (сум)')+'<input class="inp money" id="fExtra" inputmode="numeric" value="'+(f.extra?fmt(f.extra):'')+'" placeholder="0"></label><label class="f">'+Rl('Таъминотчига ҳозир тўланди','Оплачено поставщику')+(f.cur==='USD'?' ($)':'')+'<input class="inp money" id="fPaid" inputmode="decimal" value="'+esc(f.paid||'')+'" placeholder="0 — ҳаммаси қарзга"></label><label class="f">'+Rl('Тўлов тури','Способ оплаты')+'<select class="inp" id="fPm">'+Object.keys(METHODS).map(function(k){ return '<option value="'+k+'"'+(f.pmethod===k?' selected':'')+'>'+METHODS[k]+'</option>'; }).join('')+'</select></label><div class="f" style="justify-content:flex-end"><span class="mut sm">'+Rl('Таъминотчидан қарзга қолади:','Долг поставщику:')+'</span><b id="tDebt" class="neg">0</b></div></div>';
+  h+='<div class="ctrl" style="margin-top:14px;justify-content:flex-end"><span>'+Rl('Жами:','Итого:')+' <b class="big" id="tTotal">0</b> <span class="mut" id="tUzs"></span></span><button type="button" class="btn pri" id="saveBtn">'+Rl('Приходни сақлаш','Сохранить')+'</button><button type="button" class="btn" id="cancelBtn">'+Rl('Бекор','Отменить')+'</button></div>';
   h+='<div class="mut sm" style="margin-top:8px">Сақлангач, товар қолдиғи кўпаяди ва ўртача таннарх ўзи қайта ҳисобланади'+(f.cur==='USD'?' (долларда келган нарх курс бўйича сўмга айлантирилади)':'')+'. Юк ташиш харажати товарлар таннархига суммасига қараб тақсимланади.</div></div>';
   setView(h);
   drawLines(f);
@@ -1717,6 +1718,7 @@ function vPurchForm(){
   $('fExtra').oninput=function(){ var v=pm(this.value); f.extra=v; this.value=this.value.trim()?fmt(v):''; };
   $('fPaid').oninput=function(){ f.paid=this.value.replace(/\s/g,'').replace(',','.'); upd(); };
   $('fPm').onchange=function(){ f.pmethod=this.value; };
+  $('cancelBtn').onclick=function(){ if(!armed(this)) return; S.form=null; go('purch'); };
   $('addLine').onclick=function(){ addLineBtn(f); };
   $('saveBtn').onclick=function(){ var b=this, items; try{ items=linesPayload(f); }catch(e){ return toast(errText(e),true); }
     if(f.cur==='USD' && !(pm(f.rate)>0)) return toast('Доллар курсини ёзинг', true);
