@@ -1159,7 +1159,7 @@ function bindLines(f, onChange){
   };
   box.onchange = function(e){
     var el=e.target, row=el.closest('.line'); if(!row) return; var i=+row.dataset.i, ln=f.lines[i];
-    if(el.dataset.f==='unit'){ ln.unit=el.value; var p=S.pmap[ln.code]; if(p && f.kind==='sale'){ ln.price = (ln.unit===p.unit2 ? Number(p.price2)||'' : Number(p.price)||''); } row.outerHTML=lineHtml(f,i); onChange(); }
+    if(el.dataset.f==='unit'){ ln.unit=el.value; var p=S.pmap[ln.code]; if(p && f.kind==='sale'){ ln.price = salePrice(f, p, ln.unit); } row.outerHTML=lineHtml(f,i); onChange(); }
     if(el.dataset.f==='prod'){ var p2=findProduct(el.value); row.querySelector('[data-info]').innerHTML = lineInfo(f,i); if(!p2) row.querySelector('[data-info]').innerHTML='<span class="neg">Товар топилмади — рўйхатдан танланг</span>'; }
   };
   box.onclick = function(e){
@@ -1169,7 +1169,7 @@ function bindLines(f, onChange){
 function setProd(f,i,p){
   var ln=f.lines[i]; ln.code=p.code; ln.raw='';
   if(f.kind==='purch' || f.kind==='open') ln.unit = p.unit2 || p.unit; else ln.unit = p.unit;
-  if(f.kind==='sale') ln.price = (ln.unit===p.unit2 ? Number(p.price2)||'' : Number(p.price)||'');
+  if(f.kind==='sale') ln.price = salePrice(f, p, ln.unit);
   if(f.kind==='open' && canCount()){ var st=stockOf(p.code,f.branch); if(st.avg) ln.price=Math.round(st.avg*factor(p,ln.unit)); if(st.qty) ln.qty=String(Math.round(st.qty/factor(p,ln.unit)*1000)/1000); }
 }
 function drawLines(f){ $(f.box||'lines').innerHTML = f.lines.map(function(_,i){ return lineHtml(f,i); }).join(''); }
@@ -1434,6 +1434,13 @@ function Rl(uz, ru){ return LANG==='ru' ? '<span data-noi18n>'+ru+'</span>' : uz
 /* Товар қаторлари устидаги сарлавҳа — iBox жадвали каби */
 function linesHead(f){ var p=f.kind!=='transf';
   return '<div class="line lhead"><span>'+Rl('Товар','Товар')+'</span><span>'+Rl('Ўлчов','Ед.')+'</span><span>'+Rl('Миқдор','К-во')+'</span><span>'+(p?Rl('Нарх','Цена'):'')+'</span><span class="n">'+(p?Rl('Сумма','Сумма'):'')+'</span><span></span></div>'; }
+/* Прайс-лист (iBox каби): «Продаж Цена» (сотув нархи) ёки «Оптом Цена» (улгуржи). Улгуржи нархи йўқ товар — сотув нархида */
+function hasOpt(){ return S.products.some(function(p){ return Number(p.opt)>0; }); }
+function salePrice(f, p, unit){
+  var u2=unit && unit===p.unit2, opt=Number(p.opt)||0;
+  if(f.plist==='opt' && opt>0) return u2 ? (Number(p.k2)>0 ? Math.round(opt*Number(p.k2)) : (Number(p.price2)||'')) : opt;
+  return u2 ? Number(p.price2)||'' : Number(p.price)||'';
+}
 function saleHeadFields(f){
   /* 2026-12-09: тартиб iBox каби — Клиент, Дата отгрузки, Ответственный, Склад */
   var h='<div class="grid-f">';
@@ -1442,6 +1449,7 @@ function saleHeadFields(f){
   if(!perm('sell_as')) f.seller=S.me.name;
   h+=perm('sell_as')?'<label class="f">'+Rl('Сотувчи','Ответственный')+'<select class="inp" id="fSeller">'+S.users.map(function(u){ return '<option'+(u===f.seller?' selected':'')+'>'+esc(u)+'</option>'; }).join('')+'</select></label>':'<input type="hidden" id="fSeller" value="'+esc(S.me.name)+'">';
   h+='<label class="f">'+Rl('Филиал','Склад')+'<select class="inp" id="fBranch">'+branchOpts(f.branch)+'</select></label>';
+  if(hasOpt()) h+='<label class="f">'+Rl('Нарх тури (прайс-лист)','Прайс-лист')+'<select class="inp" id="fPlist"><option value="sale"'+(f.plist!=='opt'?' selected':'')+'>'+Rl('Сотув нархи','Продаж Цена')+'</option><option value="opt"'+(f.plist==='opt'?' selected':'')+'>'+Rl('Улгуржи нарх','Оптом Цена')+'</option></select></label>';
   return h+'</div><div id="cDebt" class="sm" style="margin-top:6px"></div>';
 }
 function otkBox(f){
@@ -1491,7 +1499,7 @@ function payBox(f){
 function drawSaleForm(){
   var f=S.form, h='';
   topActs((f.pos?'<button class="btn" type="button" data-go="saleForm">Оддий форма</button>':(f.editId?'':'<button class="btn acc" type="button" data-go="pos">'+ib('pos','Касса')+'</button>'))+'<button class="btn" type="button" data-go="sales">'+ib('back','Журнал')+'</button>', function(){ $('topActs').querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ go(b.dataset.go, b.dataset.go!=='sales'); }; }); });
-  if(f.multi && !f.b2){ f.b2={kind:'sale', branch:otherBr(f.branch), lines:[{code:'',unit:'',qty:'',price:''}], box:'lines2'}; }
+  if(f.multi && !f.b2){ f.b2={kind:'sale', branch:otherBr(f.branch), lines:[{code:'',unit:'',qty:'',price:''}], box:'lines2', plist:f.plist}; }
   var secT=function(br){ return '<h3 style="font-size:14px;margin:16px 0 8px;display:flex;align-items:center;gap:8px">'+(f.multi?'<span class="pill info">'+BR[br]+'</span> товарлари':'Товарлар')+(f.pos?' <span class="mut sm" style="font-weight:400">— ўнгдаги рўйхатдан босиб қўшинг</span>':'')+'</h3>'; };
   var left='<div class="card">'+saleHeadFields(f)+secT(f.branch)+linesHead(f)+'<div class="lines" id="lines"></div><div class="ctrl" style="margin-top:10px"><button type="button" class="btn" id="addLine">+ Товар қўшиш</button></div>';
   if(f.multi) left+='<div style="border-top:2px dashed var(--line);margin-top:16px"></div>'+secT(f.b2.branch)+(f.pos?'<button type="button" class="btn acc pkbtn" data-pk="2" style="width:100%;height:46px;margin-bottom:10px">+ Рўйхатдан товар танлаш</button>':'')+linesHead(f)+'<div class="lines" id="lines2"></div><div class="ctrl" style="margin-top:10px"><button type="button" class="btn" id="addLine2">+ Товар қўшиш</button><button type="button" class="btn danger" id="delBr2">'+BR[f.b2.branch]+' бўлимини олиб ташлаш</button></div><div class="mut sm" style="margin-top:6px">Сақлаганда ҳар филиал учун алоҳида сотув ёзилади ва улар бир-бирига боғланади. Мижоз қарзи битта бўлади.</div>';
@@ -1521,6 +1529,8 @@ function drawSaleForm(){
   $('fBranch').onchange=function(){ f.branch=this.value; if(f.multi){ f.b2.branch=otherBr(f.branch); drawSaleForm(); return; } drawLines(f); upd(); if(f.pos) drawPick(f); };
   $('fClient').oninput=function(){ f.client=this.value; showDebt(f); };
   $('fSeller').onchange=function(){ f.seller=this.value; };
+  /* Прайс-лист алмашса — танланган товарлар нархи янги рўйхатдан қайта олинади */
+  if($('fPlist')) $('fPlist').onchange=function(){ f.plist=this.value; [f].concat(f.multi&&f.b2?[f.b2]:[]).forEach(function(ff){ ff.plist=f.plist; ff.lines.forEach(function(l){ var p=S.pmap[l.code]; if(p) l.price=salePrice(f,p,l.unit); }); drawLines(ff); }); upd(); };
   $('fNote').oninput=function(){ f.note=this.value; };
   $('fDue').onchange=function(){ f.due=this.value; };
   $('addLine').onclick=function(){ addLineBtn(f); };
@@ -1769,7 +1779,7 @@ function vProducts(){
     pr.forEach(function(p){ var s1=stockOf(p.code,'f1'), s2=stockOf(p.code,'f2'), avg=s1.avg||s2.avg, mn=Number(p.min)||0;
       t+='<tr class="click" data-code="'+esc(p.code)+'"'+(p.active==='йўқ'?' style="opacity:.55"':'')+'><td><span class="docno">'+esc(p.code)+'</span></td><td><b>'+esc(p.name)+'</b><div class="mut sm">'+esc(p.unit)+(p.unit2?' · 1 '+esc(p.unit2)+' = '+fq(p.k2)+' '+esc(p.unit):'')+'</div></td><td>'+esc(p.group||'')+'</td>';
       t+='<td class="n'+(mn&&s1.qty<mn?' neg':'')+'">'+qtyText(p,s1.qty)+'</td><td class="n'+(mn&&s2.qty<mn?' neg':'')+'">'+qtyText(p,s2.qty)+'</td>';
-      t+='<td class="n">'+(p.price?fmt(p.price)+' / '+esc(p.unit):'—')+(p.unit2&&p.price2?'<div class="mut sm">'+fmt(p.price2)+' / '+esc(p.unit2)+'</div>':'')+'</td>';
+      t+='<td class="n">'+(p.price?fmt(p.price)+' / '+esc(p.unit):'—')+(p.unit2&&p.price2?'<div class="mut sm">'+fmt(p.price2)+' / '+esc(p.unit2)+'</div>':'')+(Number(p.opt)>0?'<div class="sm" style="color:var(--a1)">'+Rl('улгуржи','оптом')+': '+fmt(p.opt)+'</div>':'')+'</td>';
       if(adm) t+='<td class="n">'+(avg?fmt(avg)+' / '+esc(p.unit)+(p.unit2?'<div class="mut sm">'+fmt(avg*p.k2)+' / '+esc(p.unit2)+'</div>':''):'—')+'</td><td class="n">'+(avg&&p.price?pct(p.price-avg,avg):'—')+'</td>';
       t+='</tr>'; });
     t+='</tbody></table></div><div class="pager"><span>Жами: '+list.length+' та товар</span><div class="pg">';
@@ -1796,6 +1806,7 @@ function productDrawer(code, editMode){
     h+='<label class="f">Гуруҳ<input class="inp" id="pfGroup" list="glist" value="'+esc(p.group)+'" placeholder="Арматура, Труба…"><datalist id="glist">'+Object.keys(groups).map(function(g){ return '<option value="'+esc(g)+'"></option>'; }).join('')+'</datalist></label>';
     h+='<label class="f">Асосий ўлчов (қолдиқ шунда)<input class="inp" id="pfUnit" value="'+esc(p.unit)+'" placeholder="м, дона, кг"></label>';
     h+='<label class="f">Сотув нархи (1 асосий)<input class="inp money" id="pfPrice" value="'+(p.price?fmt(p.price):'')+'"><span class="mut sm" id="pfMk"></span></label>';
+    h+='<label class="f">'+Rl('Улгуржи нарх (1 асосий, оптом)','Оптом цена (за 1 осн. ед.)')+'<input class="inp money" id="pfOpt" value="'+(p.opt?fmt(p.opt):'')+'" placeholder="бўш — улгуржи нарх йўқ"></label>';
     h+='<label class="f">2-ўлчов (ихтиёрий)<input class="inp" id="pfUnit2" value="'+esc(p.unit2)+'" placeholder="т"></label>';
     h+='<label class="f">1 та 2-ўлчовда нечта асосий<input class="inp qty" id="pfK2" value="'+esc(p.k2)+'" placeholder="масалан 1126"></label>';
     h+='<label class="f">Сотув нархи (1 та 2-ўлчов)<input class="inp money" id="pfPrice2" value="'+(p.price2?fmt(p.price2):'')+'"></label>';
@@ -1825,9 +1836,9 @@ function productDrawer(code, editMode){
     if($('pfEdit')) $('pfEdit').onclick=function(){ productDrawer(p.code, true); };
     if($('pfBack')) $('pfBack').onclick=function(){ productDrawer(p.code); };
     if(!adm) return;
-    d.querySelectorAll('#pfPrice,#pfPrice2').forEach(function(el){ el.oninput=function(){ var v=pm(el.value); el.value=el.value.trim()?fmt(v):''; }; });
+    d.querySelectorAll('#pfPrice,#pfPrice2,#pfOpt').forEach(function(el){ el.oninput=function(){ var v=pm(el.value); el.value=el.value.trim()?fmt(v):''; }; });
     $('pfSave').onclick=function(){ var b=this;
-      var o={code:$('pfCode').value.trim(), name:$('pfName').value, group:$('pfGroup').value, unit:$('pfUnit').value, unit2:$('pfUnit2').value.trim(), k2:pq($('pfK2').value), price:pm($('pfPrice').value), price2:pm($('pfPrice2').value), min:pq($('pfMin').value), active:$('pfAct').value==='йўқ'?false:true};
+      var o={code:$('pfCode').value.trim(), name:$('pfName').value, group:$('pfGroup').value, unit:$('pfUnit').value, unit2:$('pfUnit2').value.trim(), k2:pq($('pfK2').value), price:pm($('pfPrice').value), price2:pm($('pfPrice2').value), opt:pm($('pfOpt').value), min:pq($('pfMin').value), active:$('pfAct').value==='йўқ'?false:true};
       busy(b,true); api('saveProduct', S.token, o, isNew).then(function(){ toast('Товар сақланди'); closeDrawer(); return refreshBoot(); }).then(function(){ if(S.view==='products') vProducts(); }).catch(function(e){ busy(b,false); toast(errText(e),true); }); };
     if(isNew) $('pfCode').focus();
   });
