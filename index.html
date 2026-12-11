@@ -534,13 +534,13 @@ var MENU = [
   {g:'sp', t:'Таъминотчилар', ru:'Поставщики', i:'clients', items:[['sup','Таъминотчилар','Поставщики'],['sobal','Таъминотчи бошланғич қарзи','Начальные долги поставщикам'],['pret','Таъминотчига қайтариш','Возврат поставщику']]},
   {g:'sale', t:'Савдо', ru:'Продажи', i:'sale', items:[['pos','Касса (тез сотув)','POS окно'],['sales','Сотувлар','Отгрузки'],['ret','Қайтаришлар','Возвраты'],['dlv','Доставкалар','Доставки'],['calc','Калькулятор','Калькулятор']]},
   {id:'purch', t:'Приход', ru:'Закупки', i:'ret'},
-  {g:'mo', t:'Пул', ru:'Деньги', i:'money', items:[['pays','Тўловлар','Приходы'],['exp','Харажатлар','Расходы'],['ctr','Кассалар орасида кўчириш','Перемещения'],['mflow','Кассалар айланмаси','Движения по кассам'],['zach','Ўзаро ҳисоб','Взаимозачёт'],['salary','Ойлик','Начисления зарплаты'],['mrest','Кассалар қолдиғи','Остатки денег'],['cash','Нақд касса','Касса (наличные)'],['bank','Банк / Click','Банк / Click'],['day','Кун ҳисоботи','Отчёт за день'],['otk','Откатлар','Откаты'],['own','Хўжайин пули','Деньги владельца']]},
+  {g:'mo', t:'Пул', ru:'Деньги', i:'money', items:[['pays','Тўловлар','Приходы'],['exp','Харажатлар','Расходы'],['ctr','Кассалар орасида кўчириш','Перемещения'],['cxc','Конвертация','Конвертации'],['mflow','Кассалар айланмаси','Движения по кассам'],['zach','Ўзаро ҳисоб','Взаимозачёт'],['salary','Ойлик','Начисления зарплаты'],['mrest','Кассалар қолдиғи','Остатки денег'],['cash','Нақд касса','Касса (наличные)'],['bank','Банк / Click','Банк / Click'],['day','Кун ҳисоботи','Отчёт за день'],['otk','Откатлар','Откаты'],['own','Хўжайин пули','Деньги владельца']]},
   {g:'rep', t:'Ҳисобот', ru:'Отчеты', i:'pnl', items:[['rprod','Товарлар бўйича','Продажи по товарам'],['ract','Мижозлар фаоллиги','Покупательское поведение клиентов'],['turn','Товар айланмаси','Обороты по товарам'],['cpt','Айланма ва сверка','Обороты и взаиморасчеты'],['stt','Ходимлар билан ҳисоб','Взаиморасчеты с сотрудниками'],['dhist','Қарз динамикаси','Отчет по должникам'],
     ['pnl','Фойда-зарар','Прибыль и убытки'],['trend','Ойма-ой','По месяцам'],['mov','Ой ҳаракатлари','Движения за месяц'],['rexp','Харажатлар таҳлили','Анализ расходов'],['abc','ABC таҳлил','ABC-анализ'],['pmon','Товарлар ойма-ой','Товары по месяцам'],['pchk','Фойда текшируви','Проверка прибыли'],['rcli','Мижозлар бўйича','Прибыль по клиентам'],['rsell','Сотувчилар бўйича','По продавцам'],['assets','Баланс (капитал)','Баланс (капитал)'],['audit','Амаллар тарихи','История действий']]},
   {id:'settings', t:'Созламалар', ru:'Настройки', i:'settings'}
 ];
 var TITLES = {home:'Бош саҳифа',pos:'Касса',sales:'Сотувлар',dlv:'Доставкалар',calc:'Калькулятор',ret:'Қайтаришлар',products:'Товарлар',stock:'Қолдиқ',load:'Юклаш рўйхати',sup:'Таъминотчилар',pcs:'Кесилган бўлаклар',order:'Буюртма рўйхати',purch:'Приходлар',pret:'Таъминотчига қайтариш',transf:'Кўчиришлар',inv:'Инвентаризация',
-  clients:'Мижозлар',debtors:'Қарздорлар',dage:'Қарз ёши',sage:'Узоқ ётган товар',pays:'Тўловлар',cash:'Касса',obal:'Бошланғич қарзлар (iBox\'дан ўтказиш)',zach:'Ўзаро ҳисоб (взаимозачёт)',sobal:'Таъминотчиларга бошланғич қарз (iBox\'дан ўтказиш)',exp:'Харажатлар',otk:'Откатлар',pnl:'Фойда-зарар',trend:'Ойма-ой солиштириш',mov:'Ойдаги ҳамма ҳаракатлар',rexp:'Харажатлар таҳлили',rcli:'Мижозлар бўйича фойда',bank:'Банк ва Click ҳисоби',own:'Хўжайин пули',assets:'Баланс (капитал)',pmon:'Товар сотуви ойлар бўйича',ract:'Мижозлар фаоллиги',dhist:'Қарз динамикаси (ой охирига)',cpt:'Айланма ва сверка',stt:'Ходимлар билан ҳисоб-китоб',mflow:'Кассалар айланмаси ва пул ҳаракати',pchk:'Товар фойдаси текшируви',day:'Кун ҳисоботи',mrest:'Кассалар қолдиғи',ctr:'Кассалар орасида кўчириш',audit:'Амаллар тарихи',turn:'Товар айланмаси (оборот)',rprod:'Товарлар бўйича фойда',abc:'ABC таҳлил',rsell:'Сотувчилар бўйича',salary:'Ойлик',settings:'Созламалар',
+  clients:'Мижозлар',debtors:'Қарздорлар',dage:'Қарз ёши',sage:'Узоқ ётган товар',pays:'Тўловлар',cash:'Касса',obal:'Бошланғич қарзлар (iBox\'дан ўтказиш)',zach:'Ўзаро ҳисоб (взаимозачёт)',sobal:'Таъминотчиларга бошланғич қарз (iBox\'дан ўтказиш)',exp:'Харажатлар',otk:'Откатлар',pnl:'Фойда-зарар',trend:'Ойма-ой солиштириш',mov:'Ойдаги ҳамма ҳаракатлар',rexp:'Харажатлар таҳлили',rcli:'Мижозлар бўйича фойда',bank:'Банк ва Click ҳисоби',own:'Хўжайин пули',assets:'Баланс (капитал)',pmon:'Товар сотуви ойлар бўйича',ract:'Мижозлар фаоллиги',dhist:'Қарз динамикаси (ой охирига)',cpt:'Айланма ва сверка',stt:'Ходимлар билан ҳисоб-китоб',mflow:'Кассалар айланмаси ва пул ҳаракати',pchk:'Товар фойдаси текшируви',day:'Кун ҳисоботи',mrest:'Кассалар қолдиғи',ctr:'Кассалар орасида кўчириш',cxc:'Конвертация (доллар ↔ сўм)',audit:'Амаллар тарихи',turn:'Товар айланмаси (оборот)',rprod:'Товарлар бўйича фойда',abc:'ABC таҳлил',rsell:'Сотувчилар бўйича',salary:'Ойлик',settings:'Созламалар',
   client:'Мижоз',saleForm:'Янги сотув',purchForm:'Янги приход',transfForm:'Янги кўчириш',retForm:'Қайтариш ёки алмаштириш',pretForm:'Таъминотчига қайтариш'};
 /* Меню ва сарлавҳанинг рус номлари (MENU даги ru / 3-элемент) */
 var RU_T={}; MENU.forEach(function(m){ if(m.id && m.ru) RU_T[m.id]=m.ru; (m.items||[]).forEach(function(it){ if(it[2]) RU_T[it[0]]=it[2]; }); });
@@ -587,7 +587,7 @@ var ROLES={admin:'Админ',viewer:'Раҳбар',manager:'Филиал муд
 var VIEWREQ={dage:['sell','pay_in','reports','client_admin','pay_check'],sage:['see_cost','stock_in','inventory','reports'],zach:['supplier_pay'],sobal:['__admin_only'],pos:['sell'],saleForm:['sell'],ret:['sell','reports'],retForm:['sell'],sales:['sell','reports','pay_in'],dlv:['sell','stock_in','reports'],load:['sell','stock_in'],
   purch:['stock_in','reports'],purchForm:['stock_in'],pret:['stock_in'],pretForm:['stock_in'],pcs:['stock_in','sell'],order:['stock_in','reports'],sup:['suppliers'],transf:['stock_move','reports'],transfForm:['stock_move'],inv:['inventory'],turn:['turnover'],
   clients:['sell','pay_in','reports','client_admin'],debtors:['sell','pay_in','reports','client_admin','pay_check'],client:['sell','pay_in','reports','client_admin','pay_check'],obal:['client_admin'],
-  pays:['pay_in','pay_check','reports'],exp:['expense','reports'],cash:['cash','cash_admin','reports'],mrest:['cash_admin','bank','reports'],ctr:['cash_admin','bank'],bank:['bank'],otk:['see_otk'],own:['owner'],audit:['audit'],pchk:['reports'],pmon:['reports'],ract:['reports','sell','pay_in'],dhist:['reports','pay_in','client_admin','pay_check'],cpt:['reports','pay_in','client_admin','pay_check','suppliers'],stt:['salary_all'],mflow:['cash_admin','bank','reports'],day:['day_close','cash','reports'],
+  pays:['pay_in','pay_check','reports'],exp:['expense','reports'],cash:['cash','cash_admin','reports'],mrest:['cash_admin','bank','reports'],ctr:['cash_admin','bank'],cxc:['cash_admin','bank'],bank:['bank'],otk:['see_otk'],own:['owner'],audit:['audit'],pchk:['reports'],pmon:['reports'],ract:['reports','sell','pay_in'],dhist:['reports','pay_in','client_admin','pay_check'],cpt:['reports','pay_in','client_admin','pay_check','suppliers'],stt:['salary_all'],mflow:['cash_admin','bank','reports'],day:['day_close','cash','reports'],
   pnl:['reports'],trend:['reports'],mov:['reports'],rexp:['reports'],rprod:['reports'],abc:['reports'],rcli:['reports'],rsell:['reports'],assets:['balance'],settings:[]};
 function canCount(){ return role()==='admin' || role()==='sklad'; }
 /* Сотувчи фақат ўз ишига керакли бўлимларни кўради (2026-12-01) */
@@ -703,7 +703,7 @@ function render(){
   $('vTitle').toggleAttribute('data-noi18n', LANG==='ru' && !!RU_T[v] && t===RU_T[v]); $('vCrumb').toggleAttribute('data-noi18n', LANG==='ru');
   $('vTitle').textContent=t; $('vCrumb').textContent=crumb; $('topActs').innerHTML='';
   var fn={home:vHome,pos:vPos,sales:vSales,ret:vRet,products:vProducts,stock:vStock,purch:vPurch,transf:vTransf,inv:vInv,clients:vClients,debtors:vDebtors,
-    client:vClient,dlv:vDlv,otk:vOtk,load:vLoad,sup:vSup,pcs:vPcs,order:vOrder,turn:vTurn,assets:vAssets,cash:vCash,mrest:vMrest,ctr:vCtr,obal:vObal,sobal:vSobal,zach:vZach,dage:vDage,sage:vSage,bank:vBank,own:vOwn,trend:vTrend,mov:vMov,pchk:vPchk,pmon:vPmon,ract:vRact,dhist:vDhist,cpt:vCpt,stt:vStt,mflow:vMflow,audit:vAudit,day:vDay,rexp:vRexp,rcli:vRcli,calc:vCalc,pays:vPays,exp:vExp,pnl:vPnl,rprod:vRprod,abc:vAbc,rsell:vRsell,salary:vSalary,settings:vSettings,saleForm:vSaleForm,purchForm:vPurchForm,transfForm:vTransfForm,retForm:vRetForm,pret:vPret,pretForm:vPretForm}[v];
+    client:vClient,dlv:vDlv,otk:vOtk,load:vLoad,sup:vSup,pcs:vPcs,order:vOrder,turn:vTurn,assets:vAssets,cash:vCash,mrest:vMrest,ctr:vCtr,cxc:vCxc,obal:vObal,sobal:vSobal,zach:vZach,dage:vDage,sage:vSage,bank:vBank,own:vOwn,trend:vTrend,mov:vMov,pchk:vPchk,pmon:vPmon,ract:vRact,dhist:vDhist,cpt:vCpt,stt:vStt,mflow:vMflow,audit:vAudit,day:vDay,rexp:vRexp,rcli:vRcli,calc:vCalc,pays:vPays,exp:vExp,pnl:vPnl,rprod:vRprod,abc:vAbc,rsell:vRsell,salary:vSalary,settings:vSettings,saleForm:vSaleForm,purchForm:vPurchForm,transfForm:vTransfForm,retForm:vRetForm,pret:vPret,pretForm:vPretForm}[v];
   fn(); drawTabs();
 }
 var TABSR={admin:[['home','Бош','home'],['pos','Касса','pos'],['sales','Сотувлар','sale'],['debtors','Қарздорлар','clients'],['_menu','Меню','menu']],
@@ -2195,7 +2195,7 @@ function expForm(){
 /* ---------- REPORTS ---------- */
 function repView(draw){ topActs(monthPicker(), function(){ bindMonth(function(){ repView(draw); }); }); loadingView(); loadRep().then(draw).catch(failView); }
 function vPnl(){ repView(drawPnl); }
-var CSRC={sal:'Ойлик / аванс',comm:'Банк комиссияси',own:'Хўжайин',ext:'Приход: юк ташиш',sale:'Сотувдан нақд',pay:'Қарз тўлови (нақд)',ret:'Қайтаришда берилди',exp:'Харажатлар',otk:'Откат берилди',sup:'Таъминотчига',in:'Кассага қўшилди',out:'Топширилди / олинди',open:'Бошланғич қолдиқ',count:'Санашдаги фарқ',ctr:'Кассалар орасида кўчириш'};
+var CSRC={sal:'Ойлик / аванс',comm:'Банк комиссияси',own:'Хўжайин',ext:'Приход: юк ташиш',sale:'Сотувдан нақд',pay:'Қарз тўлови (нақд)',ret:'Қайтаришда берилди',exp:'Харажатлар',otk:'Откат берилди',sup:'Таъминотчига',in:'Кассага қўшилди',out:'Топширилди / олинди',open:'Бошланғич қолдиқ',count:'Санашдаги фарқ',ctr:'Кассалар орасида кўчириш',cxc:'Конвертация (доллар)'};
 function vCash(){
   var C=S.cashf||(S.cashf={from:today(), to:today(), br:defBranch()});
   if(S.branch!=='all' && myBranches().indexOf(S.branch)>=0) C.br=S.branch;
@@ -2553,49 +2553,102 @@ function vMov(){
 /* ---------- 2026-12-10: кассалар (iBox «Остатки денег» ва «Перемещения») ---------- */
 var CBOX=[['naqd','Нақд','Наличные'],['plastik','Терминал','Терминал'],['click','Клик','Клик'],['perech','Перечисление','Перечисление']];
 function cbL(k){ var c=CBOX.filter(function(x){ return x[0]===k; })[0]; return c?(LANG==='ru'?c[2]:c[1]):k; }
+function fd(v){ v=Math.round((Number(v)||0)*100)/100; var s=Math.abs(v).toFixed(2).replace(/\.00$/,''), p=s.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' '); return (v<0?'−':'')+p.join('.'); }
+function pd(v){ var n=Number(String(v||'').replace(/\s/g,'').replace(',','.')); return isFinite(n)?Math.round(n*100)/100:0; }
+/* Кассалар қолдиғи (iBox «Остатки денег»): ҳар кассада UZS ва USD (2026-12-10) */
 function vMrest(){
-  topActs((perm('cash_admin')||perm('bank')?'<button class="btn pri" type="button" id="mrGo">'+Rl('Кассалар орасида кўчириш','Перемещение')+'</button>':''), function(){ if($('mrGo')) $('mrGo').onclick=function(){ go('ctr'); }; });
+  var adm=perm('cash_admin')||perm('bank');
+  topActs(adm?'<button class="btn pri" type="button" id="mrGo">'+Rl('Кассалар орасида кўчириш','Перемещение')+'</button><button class="btn" type="button" id="mrX">'+Rl('Конвертация','Конвертация')+'</button>':'', function(){ if($('mrGo')) $('mrGo').onclick=function(){ go('ctr'); }; if($('mrX')) $('mrX').onclick=function(){ go('cxc'); }; });
   loadingView();
-  api('moneyBalances', S.token).then(function(r){ var b=r.bal;
-    var h='<div class="card flush"><div class="tbl"><table><thead><tr><th>'+Rl('Касса','Касса')+'</th><th class="n">UZS</th></tr></thead><tbody>';
-    CBOX.forEach(function(c){ var v=b[c[0]];
-      h+='<tr><td><b>'+cbL(c[0])+'</b>'+(c[0]==='naqd'?'<div class="mut sm">'+Object.keys(b.naqdBr).map(function(br){ return BR[br]+': '+fmt(b.naqdBr[br]); }).join(' · ')+'</div>':'')+'</td><td class="n '+(v<0?'neg':'')+'">'+fmt(v)+'</td></tr>'; });
-    h+='</tbody><tfoot><tr><td>'+Rl('Жами','Итого')+'</td><td class="n"><b>'+fmt(b.total)+'</b></td></tr></tfoot></table></div></div>';
-    h+='<div class="mut sm" style="margin-top:8px">'+Rl('Нақд — ҳар филиал кассасида. Терминал, Клик ва Перечисление — бутун фирма бўйича (банк). Пул бир кассадан бошқасига ўтса (масалан Клик пули банкка тушди) — «Кассалар орасида кўчириш»да ёзинг.','Наличные — в кассе каждого филиала. Терминал, Клик и Перечисление — по всей фирме (банк). Если деньги перешли из одной кассы в другую (например, Клик зачислен на счёт) — оформите «Перемещение».')+'</div>';
+  api('moneyBalances', S.token).then(function(r){ var b=r.bal, u=r.usd||{naqd:0,plastik:0,click:0,perech:0,total:0,naqdBr:{}};
+    var h='<div class="card flush"><div class="tbl"><table><thead><tr><th>'+Rl('Касса','Касса')+'</th><th class="n">UZS</th><th class="n">USD</th></tr></thead><tbody>';
+    CBOX.forEach(function(c){ var v=b[c[0]], w=u[c[0]]||0;
+      h+='<tr><td><b>'+cbL(c[0])+'</b>'+(c[0]==='naqd'?'<div class="mut sm">'+Object.keys(b.naqdBr).map(function(br){ return BR[br]+': '+fmt(b.naqdBr[br])+((u.naqdBr||{})[br]?' · '+fd(u.naqdBr[br])+' $':''); }).join(' · ')+'</div>':'')+'</td><td class="n '+(v<0?'neg':'')+'">'+fmt(v)+'</td><td class="n '+(w<0?'neg':'')+'">'+(w?fd(w):'0')+'</td></tr>'; });
+    h+='</tbody><tfoot><tr><td>'+Rl('Жами','Итого')+'</td><td class="n"><b>'+fmt(b.total)+'</b></td><td class="n"><b>'+fd(u.total)+'</b></td></tr></tfoot></table></div></div>';
+    if(adm) h+='<div class="ctrl" style="margin-top:10px"><button class="btn" type="button" data-um="open">'+Rl('Доллар: бошланғич қолдиқ','Доллар: начальный остаток')+'</button><button class="btn" type="button" data-um="in">'+Rl('Долларга пул қўшилди','Приход долларов')+'</button><button class="btn" type="button" data-um="out">'+Rl('Доллар олинди / топширилди','Расход долларов')+'</button></div>';
+    h+='<div class="mut sm" style="margin-top:8px">'+Rl('Нақд — ҳар филиал кассасида. Терминал, Клик ва Перечисление — бутун фирма бўйича (банк). Доллар алоҳида юритилади; сўмга айлантирилса — «Конвертация»да ёзинг.','Наличные — в кассе каждого филиала. Терминал, Клик и Перечисление — по всей фирме (банк). Доллары учитываются отдельно; обмен на сумы — через «Конвертацию».')+'</div>';
+    if(r.usdMoves && r.usdMoves.length){ h+='<div class="card flush" style="margin-top:12px"><div class="toolbar"><b>'+Rl('Доллар ёзувлари','Записи по долларам')+'</b></div><div class="tbl"><table><thead><tr><th>№</th><th>'+Rl('Сана','Дата')+'</th><th>'+Rl('Тури','Тип')+'</th><th>'+Rl('Касса','Касса')+'</th><th class="n">USD</th><th>'+Rl('Изоҳ','Примечание')+'</th><th></th></tr></thead><tbody>';
+      var KN={open:Rl('Бошланғич','Начальный'),in:Rl('Қўшилди','Приход'),out:Rl('Олинди','Расход')};
+      r.usdMoves.forEach(function(x){ h+='<tr class="'+(x.void?'void':'')+'"><td>'+esc(x.no)+'</td><td>'+dLabel(x.date)+'</td><td>'+(KN[x.kind]||x.kind)+'</td><td>'+(x.acc==='bank'?cbL('perech'):cbL('naqd')+' <span class="mut sm">'+BR[x.branch]+'</span>')+'</td><td class="n">'+(x.kind==='out'?'−':'')+fd(x.amount)+'</td><td class="sm">'+esc(x.note)+'</td><td>'+(!x.void&&perm('void')?'<button class="btn sm danger" type="button" data-uv="'+esc(x.id)+'">'+Rl('Бекор','Отменить')+'</button>':'')+'</td></tr>'; });
+      h+='</tbody></table></div></div>'; }
     setView(h);
+    $('view').querySelectorAll('[data-uv]').forEach(function(bt){ bt.onclick=function(){ if(!armed(bt)) return; api('voidCashMove', S.token, bt.dataset.uv).then(function(){ toast('Бекор қилинди'); invalidate(); vMrest(); }).catch(function(e){ toast(errText(e), true); }); }; });
+    $('view').querySelectorAll('[data-um]').forEach(function(bt){ bt.onclick=function(){ var kind=bt.dataset.um;
+      var hh=drawerHead({open:Rl('Доллар: бошланғич қолдиқ','Доллар: начальный остаток'),in:Rl('Долларга пул қўшилди','Приход долларов'),out:Rl('Доллар олинди / топширилди','Расход долларов')}[kind], 'USD')+'<div class="db"><div class="grid-f"><label class="f">'+Rl('Сумма ($)','Сумма ($)')+'<input class="inp money" id="umA" inputmode="decimal"></label><label class="f">'+Rl('Касса','Касса')+'<select class="inp" id="umB"><option value="naqd">'+cbL('naqd')+'</option><option value="bank">'+cbL('perech')+'</option></select></label><label class="f">'+Rl('Филиал','Филиал')+'<select class="inp" id="umF">'+branchOpts(defBranch())+'</select></label><label class="f">'+Rl('Сана','Дата')+'<input class="inp" type="date" id="umD" value="'+today()+'"></label><label class="f" style="grid-column:1/-1">'+Rl('Изоҳ','Примечание')+'<input class="inp" id="umN"></label></div><button class="btn pri" type="button" id="umS" style="height:44px">'+Rl('Сақлаш','Сохранить')+'</button></div>';
+      openDrawer(hh, function(d){ d.querySelector('[data-close]').onclick=closeDrawer;
+        $('umS').onclick=function(){ var bb=this; busy(bb,true); api('addCashMove', S.token, {cur:'USD', acc:$('umB').value==='bank'?'bank':'', branch:$('umF').value, kind:kind, amount:pd($('umA').value), date:$('umD').value, note:$('umN').value}).then(function(){ toast('Сақланди'); closeDrawer(); invalidate(); vMrest(); }).catch(function(e){ busy(bb,false); toast(errText(e),true); }); }; }); }; });
   }).catch(failView);
 }
+/* Кассалар орасида кўчириш — сўм ёки доллар */
 function vCtr(){
-  var F=S.ctrf||(S.ctrf={date:today(), branch:defBranch(), from:'click', to:'perech', amount:'', note:''});
+  var F=S.ctrf||(S.ctrf={date:today(), branch:defBranch(), from:'click', to:'perech', amount:'', note:'', cur:'UZS'});
   topActs('<button class="btn" type="button" id="ctBack">'+Rl('Кассалар қолдиғи','Остатки денег')+'</button>', function(){ $('ctBack').onclick=function(){ go('mrest'); }; });
   loadingView();
-  api('moneyBalances', S.token).then(function(r){ var b=r.bal;
-    var opt=function(sel){ return CBOX.map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===sel?' selected':'')+'>'+cbL(c[0])+' — '+fmt(c[0]==='naqd'?(b.naqdBr[F.branch]||0):b[c[0]])+'</option>'; }).join(''); };
+  api('moneyBalances', S.token).then(function(r){ var usd=F.cur==='USD', b=usd?(r.usd||{naqdBr:{}}):r.bal, f=usd?function(v){ return fd(v)+' $'; }:fmt;
+    var opt=function(sel){ return CBOX.map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===sel?' selected':'')+'>'+cbL(c[0])+' — '+f(c[0]==='naqd'?(b.naqdBr[F.branch]||0):(b[c[0]]||0))+'</option>'; }).join(''); };
     var h='<div class="card"><div class="grid-f">';
+    h+='<label class="f">'+Rl('Валюта','Валюта')+'<select class="inp" id="ctCur"><option value="UZS"'+(usd?'':' selected')+'>UZS</option><option value="USD"'+(usd?' selected':'')+'>USD</option></select></label>';
     h+='<label class="f">'+Rl('Қайси кассадан','Из кассы')+'<select class="inp" id="ctFrom">'+opt(F.from)+'</select></label>';
     h+='<label class="f">'+Rl('Қайси кассага','В кассу')+'<select class="inp" id="ctTo">'+opt(F.to)+'</select></label>';
-    h+='<label class="f">'+Rl('Сумма','Сумма')+'<input class="inp money" id="ctAmt" inputmode="numeric" value="'+(F.amount?fmt(F.amount):'')+'"></label>';
+    h+='<label class="f">'+Rl('Сумма','Сумма')+(usd?' ($)':'')+'<input class="inp money" id="ctAmt" inputmode="decimal" value="'+(F.amount?(usd?F.amount:fmt(F.amount)):'')+'"></label>';
     h+='<label class="f">'+Rl('Филиал (нақд учун)','Филиал (для наличных)')+'<select class="inp" id="ctBr">'+branchOpts(F.branch)+'</select></label>';
     h+='<label class="f">'+Rl('Сана','Дата')+'<input class="inp" type="date" id="ctDate" value="'+F.date+'"></label>';
     h+='<label class="f">'+Rl('Изоҳ','Примечание')+'<input class="inp" id="ctNote" value="'+esc(F.note)+'" placeholder="масалан: Click пули ҳисобга тушди"></label></div>';
     h+='<div class="ctrl" style="margin-top:12px;justify-content:flex-end"><button class="btn pri" type="button" id="ctSave">'+Rl('Кўчиришни сақлаш','Сохранить')+'</button></div></div>';
     h+='<div class="card flush"><div class="tbl"><table><thead><tr><th>№</th><th>'+Rl('Сана','Дата')+'</th><th>'+Rl('Қаердан','Из кассы')+'</th><th>'+Rl('Қаерга','В кассу')+'</th><th class="n">'+Rl('Сумма','Сумма')+'</th><th>'+Rl('Изоҳ','Примечание')+'</th><th>'+Rl('Ким','Создал')+'</th><th></th></tr></thead><tbody>';
     if(!r.moves.length) h+='<tr><td colspan="8" class="empty">'+Rl('Ҳали кўчириш йўқ','Перемещений пока нет')+'</td></tr>';
-    r.moves.forEach(function(x){ h+='<tr class="'+(x.void?'void':'')+'"><td>'+esc(x.no)+'</td><td>'+dLabel(x.date)+'</td><td>'+cbL(x.from)+(x.from==='naqd'?' <span class="mut sm">'+BR[x.branch]+'</span>':'')+'</td><td>'+cbL(x.to)+(x.to==='naqd'?' <span class="mut sm">'+BR[x.branch]+'</span>':'')+'</td><td class="n">'+fmt(x.amount)+'</td><td class="sm">'+esc(x.note)+'</td><td class="sm">'+esc(x.user)+'</td><td>'+(!x.void&&perm('void')?'<button class="btn sm danger" type="button" data-cv="'+esc(x.id)+'">'+Rl('Бекор','Отменить')+'</button>':'')+'</td></tr>'; });
+    r.moves.forEach(function(x){ h+='<tr class="'+(x.void?'void':'')+'"><td>'+esc(x.no)+'</td><td>'+dLabel(x.date)+'</td><td>'+cbL(x.from)+(x.from==='naqd'?' <span class="mut sm">'+BR[x.branch]+'</span>':'')+'</td><td>'+cbL(x.to)+(x.to==='naqd'?' <span class="mut sm">'+BR[x.branch]+'</span>':'')+'</td><td class="n">'+(x.cur==='USD'?fd(x.amount)+' $':fmt(x.amount))+'</td><td class="sm">'+esc(x.note)+'</td><td class="sm">'+esc(x.user)+'</td><td>'+(!x.void&&perm('void')?'<button class="btn sm danger" type="button" data-cv="'+esc(x.id)+'">'+Rl('Бекор','Отменить')+'</button>':'')+'</td></tr>'; });
     h+='</tbody></table></div></div>';
     setView(h);
+    $('ctCur').onchange=function(){ F.cur=this.value; F.amount=''; vCtr(); };
     $('ctFrom').onchange=function(){ F.from=this.value; }; $('ctTo').onchange=function(){ F.to=this.value; };
     $('ctBr').onchange=function(){ F.branch=this.value; vCtr(); }; $('ctDate').onchange=function(){ F.date=this.value; };
     $('ctNote').oninput=function(){ F.note=this.value; };
-    $('ctAmt').oninput=function(){ var v=pm(this.value); F.amount=this.value.trim()?v:''; this.value=this.value.trim()?fmt(v):''; };
+    $('ctAmt').oninput=function(){ if(usd){ F.amount=pd(this.value)||''; return; } var v=pm(this.value); F.amount=this.value.trim()?v:''; this.value=this.value.trim()?fmt(v):''; };
     $('ctSave').onclick=function(){ var bt=this; if(F.from===F.to) return toast('Бир кассадан ўзига кўчириб бўлмайди', true); busy(bt,true);
-      api('addCashTransfer', S.token, {date:F.date, branch:F.branch, from:F.from, to:F.to, amount:pm(F.amount), note:F.note})
-        .then(function(o){ toast('Сақланди: №'+o.no+' · '+fmt(o.amount)); F.amount=''; F.note=''; invalidate(); vCtr(); })
+      api('addCashTransfer', S.token, {date:F.date, branch:F.branch, from:F.from, to:F.to, amount:usd?pd(F.amount):pm(F.amount), note:F.note, cur:F.cur})
+        .then(function(o){ toast('Сақланди: №'+o.no+' · '+(usd?fd(o.amount)+' $':fmt(o.amount))); F.amount=''; F.note=''; invalidate(); vCtr(); })
         .catch(function(e){ busy(bt,false); toast(errText(e), true); }); };
     $('view').querySelectorAll('[data-cv]').forEach(function(bt){ bt.onclick=function(){ if(!armed(bt)) return; api('voidCashTransfer', S.token, bt.dataset.cv).then(function(){ toast('Бекор қилинди'); invalidate(); vCtr(); }).catch(function(e){ toast(errText(e), true); }); }; });
   }).catch(failView);
 }
-var BSRC={sal:'Ойлик / аванс',sale:'Сотувдан (пластик/Click/перечисление)',pay:'Қарз тўлови',ret:'Қайтаришда берилди',exp:'Харажатлар',otk:'Откат',sup:'Таъминотчига',comm:'Банк комиссияси',own:'Хўжайин',in:'Банкка қўшилди',out:'Банкдан олинди',open:'Бошланғич қолдиқ',ctr:'Кассалар орасида кўчириш'};
+/* Конвертация (iBox «Конвертации»): бир касса ичида $ ↔ сўм, курс билан */
+function vCxc(){
+  var F=S.cxcf||(S.cxcf={date:today(), branch:defBranch(), box:'naqd', dir:'sell', amount:'', rate:S.usd||'', note:''});
+  topActs('<button class="btn" type="button" id="cxBack">'+Rl('Кассалар қолдиғи','Остатки денег')+'</button>', function(){ $('cxBack').onclick=function(){ go('mrest'); }; });
+  loadingView();
+  api('moneyBalances', S.token).then(function(r){ var b=r.bal, u=r.usd||{naqdBr:{}};
+    if(!F.rate && r.rate) F.rate=r.rate;
+    var cur=function(k,src){ return k==='naqd'?(src.naqdBr[F.branch]||0):(src[k]||0); };
+    var h='<div class="card"><div class="grid-f">';
+    h+='<label class="f">'+Rl('Нима қилинди','Операция')+'<select class="inp" id="cxDir"><option value="sell"'+(F.dir==='sell'?' selected':'')+'>'+Rl('Доллар сотилди (→ сўм)','Продажа $ (→ сум)')+'</option><option value="buy"'+(F.dir==='buy'?' selected':'')+'>'+Rl('Доллар олинди (сўм →)','Покупка $ (сум →)')+'</option></select></label>';
+    h+='<label class="f">'+Rl('Касса','Касса')+'<select class="inp" id="cxBox">'+CBOX.map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===F.box?' selected':'')+'>'+cbL(c[0])+' — '+fmt(cur(c[0],b))+' / '+fd(cur(c[0],u))+' $</option>'; }).join('')+'</select></label>';
+    h+='<label class="f">'+Rl('Филиал (нақд учун)','Филиал (для наличных)')+'<select class="inp" id="cxBr">'+branchOpts(F.branch)+'</select></label>';
+    h+='<label class="f">'+Rl('Доллар ($)','Доллары ($)')+'<input class="inp money" id="cxAmt" inputmode="decimal" value="'+esc(F.amount)+'"></label>';
+    h+='<label class="f">'+Rl('Курс (1 $ = … сўм)','Курс (1 $ = … сум)')+'<input class="inp money" id="cxRate" inputmode="numeric" value="'+(F.rate?fmt(F.rate):'')+'"></label>';
+    h+='<div class="f" style="justify-content:flex-end"><span class="mut sm">'+Rl('Сўмда','В сумах')+'</span><b id="cxUzs">'+fmt(Math.round(pd(F.amount)*pm(F.rate)))+'</b></div>';
+    h+='<label class="f">'+Rl('Сана','Дата')+'<input class="inp" type="date" id="cxDate" value="'+F.date+'"></label>';
+    h+='<label class="f" style="grid-column:span 2">'+Rl('Изоҳ','Примечание')+'<input class="inp" id="cxNote" value="'+esc(F.note)+'"></label></div>';
+    h+='<div class="ctrl" style="margin-top:12px;justify-content:flex-end"><button class="btn pri" type="button" id="cxSave">'+Rl('Сақлаш','Сохранить')+'</button></div></div>';
+    h+='<div class="card flush"><div class="tbl"><table><thead><tr><th>№</th><th>'+Rl('Сана','Дата')+'</th><th>'+Rl('Касса','Касса')+'</th><th>'+Rl('Тури','Тип')+'</th><th class="n">'+Rl('Курс','Курс')+'</th><th class="n">USD</th><th class="n">UZS</th><th>'+Rl('Ким','Создал')+'</th><th></th></tr></thead><tbody>';
+    if(!r.exchanges.length) h+='<tr><td colspan="9" class="empty">'+Rl('Ҳали конвертация йўқ','Конвертаций пока нет')+'</td></tr>';
+    r.exchanges.forEach(function(x){ var buy=x.dir==='buy'; h+='<tr class="'+(x.void?'void':'')+'"><td>'+esc(x.no)+'</td><td>'+dLabel(x.date)+'</td><td>'+cbL(x.box)+(x.box==='naqd'?' <span class="mut sm">'+BR[x.branch]+'</span>':'')+'</td><td>'+(buy?Rl('Доллар олинди','Покупка $'):Rl('Доллар сотилди','Продажа $'))+'</td><td class="n">1 $ = '+fmt(x.rate)+'</td><td class="n '+(buy?'pos':'neg')+'">'+(buy?'+':'−')+fd(x.amount)+'</td><td class="n '+(buy?'neg':'pos')+'">'+(buy?'−':'+')+fmt(x.uzs)+'</td><td class="sm">'+esc(x.user)+'</td><td>'+(!x.void&&perm('void')?'<button class="btn sm danger" type="button" data-xv="'+esc(x.id)+'">'+Rl('Бекор','Отменить')+'</button>':'')+'</td></tr>'; });
+    h+='</tbody></table></div></div>';
+    setView(h);
+    var upd=function(){ $('cxUzs').textContent=fmt(Math.round(pd(F.amount)*pm(F.rate))); };
+    $('cxDir').onchange=function(){ F.dir=this.value; }; $('cxBox').onchange=function(){ F.box=this.value; };
+    $('cxBr').onchange=function(){ F.branch=this.value; vCxc(); }; $('cxDate').onchange=function(){ F.date=this.value; };
+    $('cxNote').oninput=function(){ F.note=this.value; };
+    $('cxAmt').oninput=function(){ F.amount=this.value; upd(); };
+    $('cxRate').oninput=function(){ var v=pm(this.value); F.rate=this.value.trim()?v:''; this.value=this.value.trim()?fmt(v):''; upd(); };
+    $('cxSave').onclick=function(){ var bt=this; busy(bt,true);
+      api('addCurrencyExchange', S.token, {date:F.date, branch:F.branch, box:F.box, dir:F.dir, amount:pd(F.amount), rate:pm(F.rate), note:F.note})
+        .then(function(o){ toast('Сақланди: №'+o.no+' · '+fd(o.amount)+' $ = '+fmt(o.uzs)); F.amount=''; F.note=''; invalidate(); vCxc(); })
+        .catch(function(e){ busy(bt,false); toast(errText(e), true); }); };
+    $('view').querySelectorAll('[data-xv]').forEach(function(bt){ bt.onclick=function(){ if(!armed(bt)) return; api('voidCurrencyExchange', S.token, bt.dataset.xv).then(function(){ toast('Бекор қилинди'); invalidate(); vCxc(); }).catch(function(e){ toast(errText(e), true); }); }; });
+  }).catch(failView);
+}
+var BSRC={sal:'Ойлик / аванс',sale:'Сотувдан (пластик/Click/перечисление)',pay:'Қарз тўлови',ret:'Қайтаришда берилди',exp:'Харажатлар',otk:'Откат',sup:'Таъминотчига',comm:'Банк комиссияси',own:'Хўжайин',in:'Банкка қўшилди',out:'Банкдан олинди',open:'Бошланғич қолдиқ',ctr:'Кассалар орасида кўчириш',cxc:'Конвертация (доллар)'};
 function vBank(){
   var C=S.bankf||(S.bankf={from:thisMonth()+'-01', to:today()});
   topActs('<input class="inp" type="date" id="bkF" value="'+C.from+'"><span class="mut">—</span><input class="inp" type="date" id="bkT" value="'+C.to+'">', function(){ $('bkF').onchange=function(){ C.from=this.value; vBank(); }; $('bkT').onchange=function(){ C.to=this.value; vBank(); }; });
