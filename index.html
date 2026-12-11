@@ -869,7 +869,7 @@ function saleDone(docs){
   var h=drawerHead('Сотув сақланди ✓','№ '+esc(docs.map(docNo).join(' + ')))+'<div class="db"><div class="meta"><div><span>Жами</span><b style="font-size:20px">'+F(tot)+'</b></div><div><span>Мижоз</span><b>'+esc(x.clientName||'—')+'</b></div>'+(q?'<div><span>Қарзга</span><b class="neg">'+F(q)+'</b></div>':'')+'</div>';
   h+='<button class="btn pri" type="button" id="sdR" style="height:50px">'+ib('print','Чек чиқариш')+'</button><button class="btn" type="button" id="sdS" style="height:50px">Чекни юбориш (Telegram)</button><button class="btn" type="button" id="sdN" style="height:46px">'+ib('print','Накладная (A4)')+'</button><button class="btn" type="button" id="sdNew" style="height:46px">Янги сотув</button></div>';
   openDrawer(h, function(d){ d.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=closeDrawer; });
-    $('sdNew').onclick=function(){ closeDrawer(); if(S.view!=='saleForm' && S.view!=='pos') go('saleForm'); };
+    $('sdNew').onclick=function(){ closeDrawer(); if(S.view!=='saleForm' && S.view!=='pos') go(S.newV||'saleForm'); };
     $('sdR').onclick=function(){ printHtml(receiptHtml(docs), true); };
     $('sdS').onclick=function(){ shareReceipt(docs); };
     $('sdN').onclick=function(){ printDocument('sales', x); }; });
@@ -1730,8 +1730,8 @@ function drawSaleForm(){
     (f.editId ? api('editSale', S.token, f.editId, payload) : (f.multi ? api('addSaleMulti', S.token, payload) : api('addSale', S.token, payload)))
       .then(function(r){ toast((f.editId?'Ўзгартирилди':'Сақланди')+': №'+r.no+' · '+(fx(f)?fu(saleNet(f))+' $ = ':'')+fmt(r.total)+' сўм'+(r.qarz?' (қарз '+fmt(r.qarz)+')':'')+(r.warnings.length?' · Қолдиқ етмаган: '+r.warnings.join(', '):''), r.warnings.length>0);
         invalidate(); var wasPos=f.pos, br=f.branch, wasEdit=f.editId; S.form=newForm('sale'); S.form.branch=br; S.form.pos=wasPos; S.pkT='1';
-        return refreshBoot().then(function(){ /* 8-банд: iBox каби — сақлангач форма ёпилиб, сотувлар рўйхатига қайтади (Касса ойнаси очиқ қолади — тез сотув учун) */
-          if(wasEdit) go('sales'); else if(wasPos){ drawSaleForm(); if(r.docs) saleDone(r.docs); } else { S.form=null; go('sales'); if(r.docs) saleDone(r.docs); } }); })
+        return refreshBoot().then(function(){ /* 8-банд: iBox каби — сақлангач форма (Касса ҳам) ёпилиб, сотувлар рўйхатига қайтади; «Янги сотув» шу ойнани қайта очади */
+          if(wasEdit) go('sales'); else { S.newV=wasPos?'pos':'saleForm'; S.form=null; go('sales'); if(r.docs) saleDone(r.docs); } }); })
       .catch(function(e){ busy(b,false); toast(errText(e),true); });
   };
   if(f.pos){ drawPick(f); $('pkQ').oninput=function(){ S.pkq=this.value; drawPickList(f); }; $('pkClose').onclick=function(){ document.body.classList.remove('pkopen'); };
