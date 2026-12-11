@@ -424,6 +424,36 @@ body[data-theme=dark] .more-t{border-color:rgba(127,224,238,.3)}body[data-theme=
 .abc-A{background:#E3F6EC;color:#0E7A4F}.abc-B{background:#FFF3DC;color:#9A5B00}.abc-C{background:#FDE8E6;color:#B42318}
 body[data-theme=dark] .abc-A{background:#12291F;color:#3CCB8F}body[data-theme=dark] .abc-B{background:#2E2410;color:#F5B544}body[data-theme=dark] .abc-C{background:#2E1714;color:#F97066}
 tr.abc-warn>td{background:rgba(245,181,68,.10)}
+/* ==== Тинч мавзу (2026-12-12, режа 5-банд): iBox'га яқин, кўзни чарчатмайди. Охирида турибди — олдингиларни босади ==== */
+:root{--bg:#F4F6F8;--side:#FFFFFF;--card:#FFFFFF;--ink:#1F2937;--muted:#6B7280;--line:#E5E7EB;--soft:#F9FAFB;
+--a1:#2563EB;--a1ink:#FFFFFF;--a2:#2563EB;--act:#EEF3FE;--actink:#1D4ED8;--pos:#15803D;--neg:#B91C1C;--r:10px;--th:#F9FAFB;
+--glass:none;--sh:0 1px 2px rgba(17,24,39,.05)}
+body[data-theme=dark]{--bg:#16191D;--side:#1C2025;--card:#1F2328;--ink:#E5E7EB;--muted:#9CA3AF;--line:#2D333B;--soft:#22272E;
+--a1:#4C8DF6;--a1ink:#FFFFFF;--a2:#4C8DF6;--act:rgba(76,141,246,.14);--actink:#93B8FA;--pos:#4ADE80;--neg:#F87171;--th:#22272E;--sh:none}
+body,body[data-theme=dark]{background-image:none!important}
+.nim-snow,.nim-frost,#nimQb{display:none!important}
+nav.side{background:var(--side)!important;border-right:1px solid var(--line)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#login .box,#drawer{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
+.card,.kpi,#login .box,body[data-theme=dark] .card,body[data-theme=dark] .kpi{border:1px solid var(--line);box-shadow:var(--sh)}
+.kpi:last-child{border-right:1px solid var(--line)}
+.logo{background:var(--a1)!important;box-shadow:none!important}
+nav.side .nav:hover{background:var(--soft);box-shadow:none;color:var(--ink)}
+nav.side .nav.on{background:var(--act);color:var(--actink);box-shadow:none}
+.navsec{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:10px 12px 2px;opacity:.8}
+.inp,select.inp{background:var(--card);border-color:var(--line)}
+.inp:focus{outline:2px solid rgba(37,99,235,.35)}
+.btn,.icon-btn{border-radius:8px!important;background:var(--card);border-color:var(--line);box-shadow:none}
+.icon-btn{border-radius:8px!important}
+.btn.pri,.btn.acc{background:var(--a1);background-image:none;color:var(--a1ink);box-shadow:none}
+.btn::after,.btn::before,.icon-btn::after,.icon-btn::before{display:none}
+.btn:hover,.icon-btn:hover{box-shadow:none;border-color:#CBD5E1;background:var(--soft)}
+.btn.pri:hover,.btn.acc:hover{box-shadow:none;background:#1D4ED8}
+body[data-theme=dark] .btn:hover{border-color:#3B434D}
+.btn:active:not(:disabled),.icon-btn:active{transform:none}
+tbody tr:hover>td{background:var(--soft)}
+.more-t{border-color:var(--line)}.more-t:hover,.more-t.on{background:var(--soft);border-color:#CBD5E1}
+#scrim,.dp-scrim{background:rgba(17,24,39,.35)}
+@media (max-width:900px){nav.side{background:var(--side)!important}}
 </style>
 </head>
 <body>
@@ -536,6 +566,7 @@ var ICONS = {
   wh:'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8M12 13v8',
   clients:'M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0',
   money:'M3 7h18v12H3zM3 11h18M7 15h3',
+  more:'M5 12h.01M12 12h.01M19 12h.01',
   pnl:'M4 18l5-6 4 3 7-9',
   salary:'M12 3v18M16 7H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H8',
   settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',
@@ -546,21 +577,27 @@ var MENU = [
   /* 2026-12-09: тартиб ва рус номлари iBox каби (бошлиқ iBox'га ўрганган). 3-элемент / ru — рус тилидаги номи */
   {id:'home', t:'Бош саҳифа', ru:'Дашборд', i:'home'},
   {g:'prod', t:'Товарлар', ru:'Товары', i:'pos', items:[['products','Товарлар','Товары'],['order','Буюртма рўйхати','Список заказа']]},
-  {g:'wh', t:'Омбор', ru:'Склад', i:'wh', items:[['stock','Қолдиқ','Остатки'],['inv','Инвентаризация','Корректировки'],['transf','Кўчириш','Перемещения'],['sage','Узоқ ётган товар','Залежавшийся товар'],['load','Юклаш рўйхати','Загрузка'],['pcs','Бўлаклар','Отрезки']]},
-  {g:'cl', t:'Мижозлар', ru:'Клиенты', i:'clients', items:[['clients','Мижозлар','Клиенты'],['debtors','Қарздорлар','Должники'],['dage','Қарз ёши','Возраст долга'],['obal','Бошланғич қарзлар','Начальные долги']]},
-  {g:'sp', t:'Таъминотчилар', ru:'Поставщики', i:'clients', items:[['sup','Таъминотчилар','Поставщики'],['sobal','Таъминотчи бошланғич қарзи','Начальные долги поставщикам'],['pret','Таъминотчига қайтариш','Возврат поставщику']]},
-  {g:'sale', t:'Савдо', ru:'Продажи', i:'sale', items:[['pos','Касса (тез сотув)','POS окно'],['sales','Сотувлар','Отгрузки'],['ret','Қайтаришлар','Возвраты'],['dlv','Доставкалар','Доставки'],['calc','Калькулятор','Калькулятор']]},
+  {g:'wh', t:'Омбор', ru:'Склад', i:'wh', items:[['stock','Қолдиқ','Остатки'],['inv','Инвентаризация','Корректировки'],['transf','Кўчириш','Перемещения']]},
+  {g:'cl', t:'Мижозлар', ru:'Клиенты', i:'clients', items:[['clients','Мижозлар','Клиенты'],['debtors','Қарздорлар','Должники']]},
+  {g:'sp', t:'Таъминотчилар', ru:'Поставщики', i:'clients', items:[['sup','Таъминотчилар','Поставщики'],['pret','Таъминотчига қайтариш','Возврат поставщику']]},
+  {g:'sale', t:'Савдо', ru:'Продажи', i:'sale', items:[['pos','Касса (тез сотув)','POS окно'],['sales','Сотувлар','Отгрузки'],['ret','Қайтаришлар','Возвраты']]},
   {id:'purch', t:'Приход', ru:'Закупки', i:'ret'},
-  {g:'mo', t:'Пул', ru:'Деньги', i:'money', items:[['pays','Тўловлар','Приходы'],['exp','Харажатлар','Расходы'],['ctr','Кассалар орасида кўчириш','Перемещения'],['cxc','Конвертация','Конвертации'],['mflow','Кассалар айланмаси','Движения по кассам'],['zach','Ўзаро ҳисоб','Взаимозачёт'],['salary','Ойлик','Начисления зарплаты'],['mrest','Кассалар қолдиғи','Остатки денег'],['cash','Нақд касса','Касса (наличные)'],['bank','Банк / Click','Банк / Click'],['day','Кун ҳисоботи','Отчёт за день'],['otk','Откатлар','Откаты'],['own','Хўжайин пули','Деньги владельца']]},
+  {g:'mo', t:'Пул', ru:'Деньги', i:'money', items:[['pays','Тўловлар','Приходы'],['exp','Харажатлар','Расходы'],['ctr','Кассалар орасида кўчириш','Перемещения'],['cxc','Конвертация','Конвертации'],['mflow','Кассалар айланмаси','Движения по кассам'],['zach','Ўзаро ҳисоб','Взаимозачёт'],['salary','Ойлик','Начисления зарплаты'],['mrest','Кассалар қолдиғи','Остатки денег']]},
   {g:'rep', t:'Ҳисобот', ru:'Отчеты', i:'pnl', items:[['rprod','Товарлар бўйича','Продажи по товарам'],['ract','Мижозлар фаоллиги','Покупательское поведение клиентов'],['turn','Товар айланмаси','Обороты по товарам'],['cpt','Айланма ва сверка','Обороты и взаиморасчеты'],['stt','Ходимлар билан ҳисоб','Взаиморасчеты с сотрудниками'],['dhist','Қарз динамикаси','Отчет по должникам'],
-    ['pnl','Фойда-зарар','Прибыль и убытки'],['trend','Ойма-ой','По месяцам'],['mov','Ой ҳаракатлари','Движения за месяц'],['rexp','Харажатлар таҳлили','Анализ расходов'],['abc','ABC таҳлил','ABC-анализ'],['pmon','Товарлар ойма-ой','Товары по месяцам'],['pchk','Фойда текшируви','Проверка прибыли'],['rcli','Мижозлар бўйича','Прибыль по клиентам'],['rsell','Сотувчилар бўйича','По продавцам'],['assets','Баланс (капитал)','Баланс (капитал)'],['audit','Амаллар тарихи','История действий']]},
+    ['pnl','Фойда-зарар','Прибыль и убытки'],['rsell','Сотувчилар бўйича','По продавцам'],['audit','Амаллар тарихи','История действий']]},
+  /* 2026-12-12 (режа 5-банд): iBox'да йўқ, кам ишлатиладиган бўлимлар — битта «Қўшимча» гуруҳида. id бўш қатор — бўлим сарлавҳаси */
+  {g:'more', t:'Қўшимча', ru:'Дополнительно', i:'more', items:[
+    ['','Пул','Деньги'],['cash','Нақд касса','Касса (наличные)'],['bank','Банк / Click','Банк / Click'],['day','Кун ҳисоботи','Отчёт за день'],['otk','Откатлар','Откаты'],['own','Хўжайин пули','Деньги владельца'],
+    ['','Таҳлил','Аналитика'],['trend','Ойма-ой','По месяцам'],['mov','Ой ҳаракатлари','Движения за месяц'],['rexp','Харажатлар таҳлили','Анализ расходов'],['abc','ABC таҳлил','ABC-анализ'],['pmon','Товарлар ойма-ой','Товары по месяцам'],['pchk','Фойда текшируви','Проверка прибыли'],['rcli','Мижозлар бўйича','Прибыль по клиентам'],['assets','Баланс (капитал)','Баланс (капитал)'],
+    ['','Омбор ва савдо','Склад и продажи'],['dlv','Доставкалар','Доставки'],['calc','Калькулятор','Калькулятор'],['load','Юклаш рўйхати','Загрузка'],['pcs','Бўлаклар','Отрезки'],['sage','Узоқ ётган товар','Залежавшийся товар'],
+    ['','Қарз ва ўтказиш','Долги и перенос'],['dage','Қарз ёши','Возраст долга'],['obal','Бошланғич қарзлар','Начальные долги'],['sobal','Таъминотчи бошланғич қарзи','Начальные долги поставщикам']]},
   {id:'settings', t:'Созламалар', ru:'Настройки', i:'settings'}
 ];
 var TITLES = {home:'Бош саҳифа',pos:'Касса',sales:'Сотувлар',dlv:'Доставкалар',calc:'Калькулятор',ret:'Қайтаришлар',products:'Товарлар',stock:'Қолдиқ',load:'Юклаш рўйхати',sup:'Таъминотчилар',pcs:'Кесилган бўлаклар',order:'Буюртма рўйхати',purch:'Приходлар',pret:'Таъминотчига қайтариш',transf:'Кўчиришлар',inv:'Инвентаризация',
   clients:'Мижозлар',debtors:'Қарздорлар',dage:'Қарз ёши',sage:'Узоқ ётган товар',pays:'Тўловлар',cash:'Касса',obal:'Бошланғич қарзлар (iBox\'дан ўтказиш)',zach:'Ўзаро ҳисоб (взаимозачёт)',sobal:'Таъминотчиларга бошланғич қарз (iBox\'дан ўтказиш)',exp:'Харажатлар',otk:'Откатлар',pnl:'Фойда-зарар',trend:'Ойма-ой солиштириш',mov:'Ойдаги ҳамма ҳаракатлар',rexp:'Харажатлар таҳлили',rcli:'Мижозлар бўйича фойда',bank:'Банк ва Click ҳисоби',own:'Хўжайин пули',assets:'Баланс (капитал)',pmon:'Товар сотуви ойлар бўйича',ract:'Мижозлар фаоллиги',dhist:'Қарз динамикаси (ой охирига)',cpt:'Айланма ва сверка',stt:'Ходимлар билан ҳисоб-китоб',mflow:'Кассалар айланмаси ва пул ҳаракати',pchk:'Товар фойдаси текшируви',day:'Кун ҳисоботи',mrest:'Кассалар қолдиғи',ctr:'Кассалар орасида кўчириш',cxc:'Конвертация (доллар ↔ сўм)',audit:'Амаллар тарихи',turn:'Товар айланмаси (оборот)',rprod:'Товарлар бўйича фойда',abc:'ABC таҳлил',rsell:'Сотувчилар бўйича',salary:'Ойлик',settings:'Созламалар',
   client:'Мижоз',saleForm:'Янги сотув',purchForm:'Янги приход',transfForm:'Янги кўчириш',retForm:'Қайтариш ёки алмаштириш',pretForm:'Таъминотчига қайтариш'};
 /* Меню ва сарлавҳанинг рус номлари (MENU даги ru / 3-элемент) */
-var RU_T={}; MENU.forEach(function(m){ if(m.id && m.ru) RU_T[m.id]=m.ru; (m.items||[]).forEach(function(it){ if(it[2]) RU_T[it[0]]=it[2]; }); });
+var RU_T={}; MENU.forEach(function(m){ if(m.id && m.ru) RU_T[m.id]=m.ru; (m.items||[]).forEach(function(it){ if(it[0] && it[2]) RU_T[it[0]]=it[2]; }); });
 RU_T.saleForm='Отгрузка (создание)'; RU_T.purchForm='Закупка (создание)'; RU_T.transfForm='Перемещение (создание)'; RU_T.retForm='Возврат (создание)'; RU_T.pretForm='Возврат поставщику (создание)'; RU_T.client='Клиент';
 function mL(m){ return LANG==='ru' && m.ru ? m.ru : m.t; }
 function iL(it){ return LANG==='ru' && it[2] ? it[2] : it[1]; }
@@ -695,9 +732,11 @@ function renderNav(){
   var h='';
   MENU.forEach(function(m){
     if(m.id){ if(!allowed(m.id)) return; h+='<button type="button" class="nav'+(curP===m.id?' on':'')+'" data-v="'+m.id+'">'+svgI(ICONS[m.i])+'<span>'+mL(m)+'</span></button>'; return; }
-    var its=m.items.filter(function(it){ return allowed(it[0]); }); if(!its.length) return;
+    /* бўлим сарлавҳаси (id бўш) фақат ортидан рухсат этилган банд бўлса қолади */
+    var its=m.items.filter(function(it,k){ if(it[0]) return allowed(it[0]); for(var j=k+1;j<m.items.length && m.items[j][0];j++) if(allowed(m.items[j][0])) return true; return false; });
+    if(!its.some(function(it){ return it[0]; })) return;
     h+='<div class="grp'+(S.open[m.g]?' open':'')+(cg===m.g?' cur':'')+'"><button type="button" class="nav" data-g="'+m.g+'">'+svgI(ICONS[m.i])+'<span>'+mL(m)+'</span><span class="chev">'+svgI(ICONS.chev,16)+'</span></button><div class="navsub">';
-    its.forEach(function(it){ h+='<button type="button" class="nav'+(curP===it[0]?' on':'')+'" data-v="'+it[0]+'">'+iL(it)+'</button>'; });
+    its.forEach(function(it){ if(!it[0]){ h+='<div class="navsec">'+iL(it)+'</div>'; return; } h+='<button type="button" class="nav'+(curP===it[0]?' on':'')+'" data-v="'+it[0]+'">'+iL(it)+'</button>'; });
     h+='</div></div>';
   });
   /* Рус тилида меню номлари тайёр (iBox сўзлари) — луғат таржимаси уларга тегмайди */
