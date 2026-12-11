@@ -489,6 +489,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <header class="top">
       <div style="display:flex;align-items:center;gap:10px">
         <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Меню"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+        <button class="icon-btn" id="backBtn" type="button" aria-label="Орқага" title="Орқага" style="display:none" data-noi18n onclick="navBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
         <div><div class="crumb" id="vCrumb"></div><h1 id="vTitle">Бош саҳифа</h1></div>
       </div>
       <div class="ctrl">
@@ -687,9 +688,35 @@ function renderNav(){
   if(LANG==='ru') $('navList').setAttribute('data-noi18n','1');
   $('navList').innerHTML=h;
 }
-function go(v, keepForm){
+/* ---------- «Орқага»: браузер/телефон тарихи ---------- */
+var NAV={t:0};
+function navState(v){ return {nim:1, v:v, cid:S.cid||null, cfrom:S.cfrom||null, ctab:S.ctab||null}; }
+function navInit(){ if(NAV.init || !window.history || !history.replaceState) return; NAV.init=1;
+  try{ history.replaceState({nim:1, v:'home', root:1}, ''); }catch(_){}
+  window.addEventListener('popstate', navPop); }
+function navPop(e){
+  if(!S.me || $('app').classList.contains('hidden')) return;
+  var b=document.body, st=e.state;
+  /* аввал очиқ форма/меню ёпилади, саҳифа жойида қолади */
+  if(b.classList.contains('dr') || b.classList.contains('mnav') || b.classList.contains('pkopen')){
+    closeDrawer(); b.classList.remove('mnav'); b.classList.remove('pkopen');
+    try{ history.pushState(navState(S.view), ''); }catch(_){} return; }
+  if(!st || !st.nim) return;
+  if(st.root){
+    if(S.view!=='home'){ go('home', false, true); try{ history.pushState(navState('home'), ''); }catch(_){} return; }
+    /* бош саҳифада: иккинчи босишда (2 сония ичида) чиқади */
+    if(Date.now()-NAV.t<2000){ NAV.t=0; history.back(); return; }
+    NAV.t=Date.now(); toast(LANG==='ru'?'Нажмите «Назад» ещё раз, чтобы выйти':'Чиқиш учун яна «Орқага» босинг');
+    try{ history.pushState(navState('home'), ''); }catch(_){} return; }
+  if(st.cid) S.cid=st.cid; if(st.cfrom) S.cfrom=st.cfrom; if(st.ctab) S.ctab=st.ctab;
+  go(st.v, false, true);
+}
+function navBack(){ if(history.state && history.state.nim && !history.state.root) history.back(); else go('home'); }
+function go(v, keepForm, fromPop){
   if(!allowed(v)) v='home';
   S.view=v; if(!keepForm) S.form=null; closeDrawer(); document.body.classList.remove('mnav'); document.body.classList.remove('pkopen'); document.body.classList.toggle('saleview', v==='pos'||v==='saleForm');
+  if(!fromPop && NAV.init){ var cs=history.state;
+    if(!cs || cs.root || cs.v!==v || (v==='client' && cs.cid!==S.cid)){ try{ history.pushState(navState(v), ''); }catch(_){} } }
   renderNav(); render(); window.scrollTo(0,0);
 }
 function render(){
@@ -702,6 +729,7 @@ function render(){
   /* рус номи тайёр бўлса — луғат таржимаси тегмайди */
   $('vTitle').toggleAttribute('data-noi18n', LANG==='ru' && !!RU_T[v] && t===RU_T[v]); $('vCrumb').toggleAttribute('data-noi18n', LANG==='ru');
   $('vTitle').textContent=t; $('vCrumb').textContent=crumb; $('topActs').innerHTML='';
+  var bb=$('backBtn'); if(bb){ bb.style.display=v==='home'?'none':''; var bl=LANG==='ru'?'Назад':'Орқага'; bb.title=bl; bb.setAttribute('aria-label', bl); }
   var fn={home:vHome,pos:vPos,sales:vSales,ret:vRet,products:vProducts,stock:vStock,purch:vPurch,transf:vTransf,inv:vInv,clients:vClients,debtors:vDebtors,
     client:vClient,dlv:vDlv,otk:vOtk,load:vLoad,sup:vSup,pcs:vPcs,order:vOrder,turn:vTurn,assets:vAssets,cash:vCash,mrest:vMrest,ctr:vCtr,cxc:vCxc,obal:vObal,sobal:vSobal,zach:vZach,dage:vDage,sage:vSage,bank:vBank,own:vOwn,trend:vTrend,mov:vMov,pchk:vPchk,pmon:vPmon,ract:vRact,dhist:vDhist,cpt:vCpt,stt:vStt,mflow:vMflow,audit:vAudit,day:vDay,rexp:vRexp,rcli:vRcli,calc:vCalc,pays:vPays,exp:vExp,pnl:vPnl,rprod:vRprod,abc:vAbc,rsell:vRsell,salary:vSalary,settings:vSettings,saleForm:vSaleForm,purchForm:vPurchForm,transfForm:vTransfForm,retForm:vRetForm,pret:vPret,pretForm:vPretForm}[v];
   fn(); drawTabs();
@@ -3064,7 +3092,7 @@ function start(){
     $('uName').textContent=S.me.name; $('ava').textContent=(S.me.name||'?').charAt(0).toUpperCase();
     $('uRole').textContent=(ROLES[S.me.role]||S.me.role)+(S.me.branch&&S.me.branch!=='all'?' · '+BR[S.me.branch]:'');
     if(S.me.role!=='admin' && S.me.role!=='viewer' && S.me.branch && S.me.branch!=='all'){ S.branch=S.me.branch; $('branchSel').value=S.branch; $('branchSel').disabled=true; }
-    go(S.view||'home');
+    navInit(); go(S.view||'home');
   }).catch(function(e){ if(!/SESSION/.test(String(e&&e.message||e))) failView(e); });
 }
 $('loginForm').addEventListener('submit', function(ev){ ev.preventDefault(); $('lErr').textContent=''; var b=$('lBtn'); b.disabled=true; b.textContent='Текширилмоқда…';
