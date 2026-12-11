@@ -843,7 +843,7 @@ var JC = {
       if(perm('see_cost')) c.push({t:'Қиймати',n:1,s:1,v:function(x){ return x.value; }}); c.push({t:'Изоҳ',v:function(x){ return x.note; }},{t:'Ким',v:function(x){ return x.user; }}); return c; }},
   pays: {name:'Тўловлар', create:['payNew','+ Тўлов қабул қилиш'], search:function(x){ return docNo(x)+' '+x.clientName+' '+x.note; },
     filters:[{k:'method',t:'Тури',ru:'Касса',opts:Object.keys(METHODS).map(function(k){ return [k,METHODS[k]]; }),get:function(x){ return x.method; }},{k:'user',t:'Ким',ru:'Создал',get:function(x){ return x.user; }},{k:'chk',t:'Перечисление',ru:'Перечисление',opts:[['no','Текширилмаган'],['yes','Текширилган']],get:function(x){ return x.method!=='perech'?'':(x.chk?'yes':'no'); }}],
-    cols:function(){ return [{t:'Сана',ru:'Дата',v:function(x){ return dLabel(x.date); }},{t:'Мижоз',ru:'От кого',v:function(x){ return x.clientName; },b:1},{t:'Сумма',ru:'Сумма',n:1,s:1,v:function(x){ return x.amount; }},{t:'Тури',ru:'Касса',v:function(x){ return METHODS[x.method]||x.method; }},
+    cols:function(){ return [{t:'Сана',ru:'Дата',v:function(x){ return dLabel(x.date); }},{t:'Мижоз',ru:'От кого',v:function(x){ return x.clientName; },b:1},{t:'Сумма',ru:'Сумма',n:1,s:1,v:function(x){ return x.amount; }},{t:'Доллар',ru:'USD',n:1,v:function(x){ return x.cur==='USD'?fd(x.usd)+' $ × '+fmt(x.rate):''; },raw:1},{t:'Тури',ru:'Касса',v:function(x){ return (METHODS[x.method]||x.method)+(x.cur==='USD'?' ($)':''); }},
       {t:'Платёжка',ru:'Платёжка',v:function(x){ return x.pdoc?('№'+x.pdoc+(x.pdate?' '+dLabel(x.pdate):'')+(x.payer?' · '+x.payer:'')):''; }},{t:'Текширилди',ru:'Проверено',v:function(x){ return x.method!=='perech'?'':(x.chk?'Ҳа':'Йўқ'); },h:function(x){ return x.method!=='perech'?'':(x.chk?'<span class="pill ok">✓ банкда бор</span>':'<span class="pill warn">текширилмаган</span>'); }},{t:'Филиал',ru:'Рабочее место',v:function(x){ return BR[x.branch]; }},{t:'Ким',ru:'Ответственный',v:function(x){ return x.user; }}]; }},
   exp: {name:'Харажатлар', create:['expNew','+ Харажат'], search:function(x){ return docNo(x)+' '+x.category+' '+x.note; },
     filters:[{k:'category',t:'Тури',ru:'Тип расхода',get:function(x){ return x.category; }},{k:'user',t:'Ким',ru:'Создал',get:function(x){ return x.user; }}],
@@ -2149,11 +2149,14 @@ function clientEdit(c){
   });
 }
 function payForm(clientName){
-  var pf={date:today(), branch:defBranch(), client:clientName||'', amount:'', method:'naqd', note:''};
+  var pf={date:today(), branch:defBranch(), client:clientName||'', amount:'', method:'naqd', note:'', cur:'UZS', usd:'', rate:S.usd||''};
   var c=clientByName(pf.client); if(c && c.debt>0) pf.amount=c.debt;
   var h=drawerHead('Тўлов қабул қилиш','Мижоз қарзини ёпиш')+'<div class="db"><div class="grid-f">';
   h+='<label class="f" style="grid-column:1/-1">Мижоз<input class="inp" id="qClient" list="clist" value="'+esc(pf.client)+'"></label>';
-  h+='<label class="f">Сумма<input class="inp money" id="qAmount" inputmode="numeric" value="'+(pf.amount?fmt(pf.amount):'')+'"></label>';
+  /* 2026-12-11 (Д2): доллар билан тўлаш — сўм қарз «доллар × курс» га камаяди, доллар $ кассага тушади */
+  h+='<label class="f">'+Rl('Валюта','Валюта')+'<select class="inp" id="qCur"><option value="UZS">UZS (сўм)</option><option value="USD">USD (доллар)</option></select></label>';
+  h+='<label class="f">'+Rl('Сумма (сўм)','Сумма (сум)')+'<input class="inp money" id="qAmount" inputmode="numeric" value="'+(pf.amount?fmt(pf.amount):'')+'"></label>';
+  h+='<label class="f hidden qu">'+Rl('Доллар ($)','Доллары ($)')+'<input class="inp money" id="qUsd" inputmode="decimal"></label><label class="f hidden qu">'+Rl('Курс (1 $ = … сўм)','Курс (1 $ = … сум)')+'<input class="inp money" id="qRate" inputmode="numeric" value="'+(pf.rate?fmt(pf.rate):'')+'"></label>';
   h+='<label class="f">Тури<select class="inp" id="qMethod">'+Object.keys(METHODS).map(function(k){ return '<option value="'+k+'">'+METHODS[k]+'</option>'; }).join('')+'</select></label>';
   h+='<label class="f">Сана<input class="inp" type="date" id="qDate" value="'+pf.date+'"></label>';
   h+='<label class="f">Филиал<select class="inp" id="qBranch">'+branchOpts(pf.branch)+'</select></label>';
@@ -2164,11 +2167,15 @@ function payForm(clientName){
     var sd=function(){ var c=clientByName(pf.client); $('qDebt').innerHTML = c ? 'Ҳозирги қарзи: <b class="'+(c.debt>0?'neg':'')+'">'+fmt(c.debt)+'</b>' : (pf.client?'<span class="neg">Бундай мижоз йўқ</span>':''); }; sd();
     $('qClient').oninput=function(){ pf.client=this.value; sd(); };
     $('qAmount').oninput=function(){ var v=pm(this.value); pf.amount=v; this.value=this.value.trim()?fmt(v):''; };
+    var uz=function(){ if(pf.cur!=='USD') return; pf.amount=Math.round(pd(pf.usd)*pm(pf.rate)); $('qAmount').value=pf.amount?fmt(pf.amount):''; };
+    $('qCur').onchange=function(){ pf.cur=this.value; d.querySelectorAll('.qu').forEach(function(x){ x.classList.toggle('hidden', pf.cur!=='USD'); }); $('qAmount').disabled=pf.cur==='USD'; uz(); };
+    $('qUsd').oninput=function(){ pf.usd=this.value; uz(); };
+    $('qRate').oninput=function(){ var v=pm(this.value); pf.rate=this.value.trim()?v:''; this.value=this.value.trim()?fmt(v):''; uz(); };
     $('qMethod').onchange=function(){ pf.method=this.value; d.querySelectorAll('.pf').forEach(function(x){ x.classList.toggle('hidden', pf.method!=='perech'); }); }; $('qDate').onchange=function(){ pf.date=this.value; };
     $('qBranch').onchange=function(){ pf.branch=this.value; }; $('qNote').oninput=function(){ pf.note=this.value; };
     $('qSave').onclick=function(){ var b=this; busy(b,true);
-      api('addPayment', S.token, {date:pf.date, branch:pf.branch, clientName:pf.client, amount:pf.amount, method:pf.method, note:pf.note, pdoc:$('qPdoc').value, pdate:$('qPdate').value, payer:$('qPayer').value})
-        .then(function(){ toast('Тўлов сақланди: '+fmt(pf.amount)); closeDrawer(); invalidate(); return refreshBoot(); }).then(function(){ render(); }).catch(function(e){ busy(b,false); toast(errText(e),true); }); };
+      api('addPayment', S.token, {date:pf.date, branch:pf.branch, clientName:pf.client, amount:pf.amount, method:pf.method, note:pf.note, cur:pf.cur, usd:pd(pf.usd), rate:pm(pf.rate), pdoc:$('qPdoc').value, pdate:$('qPdate').value, payer:$('qPayer').value})
+        .then(function(r){ toast('Тўлов сақланди: '+(pf.cur==='USD'?fd(pd(pf.usd))+' $ = ':'')+fmt(r&&r.amount||pf.amount)); closeDrawer(); invalidate(); return refreshBoot(); }).then(function(){ render(); }).catch(function(e){ busy(b,false); toast(errText(e),true); }); };
     if(!pf.client) $('qClient').focus(); else $('qAmount').focus();
   });
 }
