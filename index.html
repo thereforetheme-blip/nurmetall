@@ -1724,7 +1724,7 @@ function drawHome(sales, tsales){
     var b=dsum(yd);
     h+=dayCard(tsales, 'Бугунги сотувлар');
     h+='<section class="kpis"><div class="kpi" style="background:var(--k1)"><span class="l">Кеча</span><span class="v">'+fmt(b.t)+'</span><span class="d">'+b.n+' та сотув · тўланди '+fmt(b.paid)+'</span></div>';
-    h+='<div class="kpi" style="background:var(--k4)"><span class="l">Мижозлар қарзи</span><span class="v neg">'+fmt(debt)+'</span><span class="d">'+S.clients.filter(function(c){ return c.debt>0; }).length+' та қарздор</span></div>';
+    h+='<div class="kpi click" data-go="debtors" title="Қарздорлар рўйхатини очиш" style="background:var(--k4)"><span class="l">Мижозлар қарзи</span><span class="v neg">'+fmt(debt)+'</span><span class="d">'+S.clients.filter(function(c){ return c.debt>0; }).length+' та қарздор</span></div>';
     if(perm('suppliers')) h+='<div class="kpi click" data-go="sup" id="hSup"><span class="l">Таъминотчиларга қарзимиз</span><span class="v">…</span></div>';
     if(!S.rep) h+='<div class="kpi" style="background:var(--k3)"><span class="l">Ойлик сотув</span><span class="v">'+fmt((sales||[]).reduce(function(s,x){ return s+(x.void?0:x.total); },0))+'</span><span class="d">'+mLabel(S.month)+'</span></div>';
     h+='</section>';
@@ -1919,7 +1919,8 @@ function salePrice(f, p, unit){
   var u2=unit && unit===p.unit2, opt=Number(p.opt)||0;
   if(f.plist==='opt' && opt>0 && fx(f) && Number(f.rate)>0){ var vo=u2 ? (Number(p.k2)>0 ? opt*Number(p.k2) : (Number(p.price2)||0)) : opt; return vo ? Math.round(vo/Number(f.rate)*100)/100 : ''; }
   if(f.plist==='opt' && opt>0) return u2 ? (Number(p.k2)>0 ? Math.round(opt*Number(p.k2)) : (Number(p.price2)||'')) : opt;
-  var v=u2 ? Number(p.price2)||'' : Number(p.price)||'';
+  /* 2026-12-17: 2-ўлчов (масалан тонна) нархи ёзилмаган бўлса — асосий нарх × k2, 1000 сўмгача яхлитланади */
+  var v=u2 ? (Number(p.price2) || (Number(p.k2)>0 && Number(p.price)>0 ? Math.round(Number(p.price)*Number(p.k2)/1000)*1000 : '')) : Number(p.price)||'';
   /* долларли сотув: сўм нархи кунлик курсга бўлинади */
   if(fx(f) && v && Number(f.rate)>0) return Math.round(v/Number(f.rate)*100)/100;
   return v;
