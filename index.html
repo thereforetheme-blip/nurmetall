@@ -3777,11 +3777,15 @@ body[data-theme=dark] .ntc-bar{background:var(--soft)}
 .ntc-it .mt{font-size:12px;color:var(--muted);margin-top:4px}
 .ntc-pn textarea{width:100%;min-height:70px;resize:vertical}
 .ntc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ntc-pop{max-width:420px;text-align:center;margin-top:12vh;border:2px solid var(--a2)}
+.ntc-pop .big{font-size:40px;line-height:1;margin-bottom:8px}
+.ntc-pop .tx{white-space:pre-wrap;word-break:break-word;font-size:16px;margin:8px 0}
+.ntc-pop .mt{font-size:12px;color:var(--muted)}
 </style>
 <script id="ntcJs">
 /* Хабарнома: админ/бошлиқ ёзади, ҳамма ходим сайтга кирганда кўради (2026-12-18) */
 (function(){
-  var N={list:[],can:false,users:[],busy:false,on:false,open:false,off:false,shown:''};
+  var N={list:[],can:false,users:[],busy:false,on:false,open:false,off:false,shown:'',popped:{}};
   function el(h){ var d=document.createElement('div'); d.innerHTML=h; return d.firstChild; }
   function tm(ts){ try{ return new Date(ts).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(_){ return String(ts||''); } }
   function ensureUi(){
@@ -3803,6 +3807,14 @@ body[data-theme=dark] .ntc-bar{background:var(--soft)}
       bar.style.display='flex'; $('ntcOk').onclick=function(){ markRead(n.id); }; if($('ntcAll')) $('ntcAll').onclick=function(){ openPanel(); };
     } else { bar.style.display='none'; bar.innerHTML=''; }
     if(N.open) drawPanel();
+    else if(u.length && !N.off && !$('ntcPop') && !N.popped[u[0].id]) showPop(u[0], u.length);
+  }
+  function showPop(n, cnt){
+    N.popped[n.id]=1;
+    var o=el('<div class="ntc-ov" id="ntcPop"><div class="ntc-pn ntc-pop"><div class="big">📢</div><h3 style="justify-content:center">Янги хабар</h3>'+(n.when?'<div><b>'+esc(n.when)+'</b></div>':'')+'<div class="tx">'+esc(n.text)+'</div><div class="mt">'+esc(n.user)+' · '+esc(tm(n.ts))+(cnt>1?' · яна '+(cnt-1)+' та ўқилмаган':'')+'</div><div class="ntc-row" style="justify-content:center;margin-top:14px"><button class="btn pri" type="button" id="ntcPopOk">Ўқидим</button><button class="btn" type="button" id="ntcPopLater">Кейинроқ</button></div></div></div>');
+    document.body.appendChild(o);
+    $('ntcPopOk').onclick=function(){ o.remove(); markRead(n.id); };
+    $('ntcPopLater').onclick=function(){ o.remove(); };
   }
   function load(){
     if(!S.token || N.busy || N.off) return Promise.resolve();
@@ -3841,7 +3853,7 @@ body[data-theme=dark] .ntc-bar{background:var(--soft)}
   }
   setInterval(function(){
     if(S.token && S.me){ if(!N.on){ N.on=true; N.at=Date.now(); load(); } else if(!document.hidden && Date.now()-N.at>90000){ N.at=Date.now(); load(); } }
-    else if(N.on){ N.on=false; N.list=[]; closePanel(); if($('ntcBar')){ $('ntcBar').style.display='none'; } if($('ntcBadge')) $('ntcBadge').style.display='none'; }
+    else if(N.on){ N.on=false; N.list=[]; N.popped={}; if($('ntcPop')) $('ntcPop').remove(); closePanel(); if($('ntcBar')){ $('ntcBar').style.display='none'; } if($('ntcBadge')) $('ntcBadge').style.display='none'; }
   }, 3000);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && N.on && Date.now()-(N.at||0)>15000){ N.at=Date.now(); load(); } });
 })();
