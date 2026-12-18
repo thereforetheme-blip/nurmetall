@@ -3761,6 +3761,91 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape' && documen
   document.addEventListener('scroll', function(e){ if(pop&&!pop.contains(e.target)&&!pop.classList.contains('dp-sheet')) place(); }, true);
 })();
 </script>
+<style id="ntcCss">
+.ntc-btn{position:relative}
+.ntc-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--neg);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.ntc-bar{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:var(--r);background:var(--k1);border:1px solid var(--a2);color:var(--ink)}
+body[data-theme=dark] .ntc-bar{background:var(--soft)}
+.ntc-bar .tx{flex:1;white-space:pre-wrap;word-break:break-word}
+.ntc-bar .mt{font-size:12px;color:var(--muted);margin-top:4px}
+.ntc-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto}
+.ntc-pn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:560px;padding:16px}
+.ntc-pn h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ntc-it{border-top:1px solid var(--line);padding:10px 0}
+.ntc-it.un{background:var(--act);margin:0 -16px;padding:10px 16px}
+.ntc-it .tx{white-space:pre-wrap;word-break:break-word}
+.ntc-it .mt{font-size:12px;color:var(--muted);margin-top:4px}
+.ntc-pn textarea{width:100%;min-height:70px;resize:vertical}
+.ntc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+</style>
+<script id="ntcJs">
+/* Хабарнома: админ/бошлиқ ёзади, ҳамма ходим сайтга кирганда кўради (2026-12-18) */
+(function(){
+  var N={list:[],can:false,users:[],busy:false,on:false,open:false,off:false,shown:''};
+  function el(h){ var d=document.createElement('div'); d.innerHTML=h; return d.firstChild; }
+  function tm(ts){ try{ return new Date(ts).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(_){ return String(ts||''); } }
+  function ensureUi(){
+    if(!$('ntcBtn')){ var th=$('themeBtn'); if(!th) return false;
+      var b=el('<button class="icon-btn ntc-btn" id="ntcBtn" type="button" aria-label="Хабарлар" title="Хабарлар"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg><span class="ntc-badge" id="ntcBadge" style="display:none"></span></button>');
+      th.parentNode.insertBefore(b, th); b.onclick=function(){ openPanel(); }; }
+    if(!$('ntcBar')){ var hd=document.querySelector('header.top'); if(!hd) return false;
+      var bar=el('<div class="ntc-bar" id="ntcBar" style="display:none"></div>'); hd.parentNode.insertBefore(bar, hd.nextSibling); }
+    return true;
+  }
+  function unread(){ return N.list.filter(function(n){ return !n.read; }); }
+  function render(){
+    if(!ensureUi()) return;
+    var u=unread(), bd=$('ntcBadge'), bar=$('ntcBar');
+    $('ntcBtn').style.display=N.off?'none':'';
+    bd.style.display=u.length?'':'none'; bd.textContent=u.length>9?'9+':String(u.length);
+    if(u.length && !N.off){ var n=u[0];
+      bar.innerHTML='<div style="font-size:20px;line-height:1">📢</div><div class="tx"><b>'+(n.when?esc(n.when)+' · ':'')+'</b>'+esc(n.text)+'<div class="mt">'+esc(n.user)+' · '+esc(tm(n.ts))+(u.length>1?' · яна '+(u.length-1)+' та ўқилмаган хабар':'')+'</div></div><div class="ntc-row" style="margin:0"><button class="btn sm pri" type="button" id="ntcOk">Ўқидим</button>'+(u.length>1||N.can?'<button class="btn sm" type="button" id="ntcAll">Ҳаммаси</button>':'')+'</div>';
+      bar.style.display='flex'; $('ntcOk').onclick=function(){ markRead(n.id); }; if($('ntcAll')) $('ntcAll').onclick=function(){ openPanel(); };
+    } else { bar.style.display='none'; bar.innerHTML=''; }
+    if(N.open) drawPanel();
+  }
+  function load(){
+    if(!S.token || N.busy || N.off) return Promise.resolve();
+    N.busy=true;
+    return call('noticesList', S.token).then(function(r){ N.busy=false; N.list=(r&&r.list)||[]; N.can=!!(r&&r.can); N.users=(r&&r.users)||[]; render(); })
+      .catch(function(e){ N.busy=false; if(/Бундай амал йўқ/.test(errText(e))){ N.off=true; render(); } });
+  }
+  function markRead(id){
+    N.list.forEach(function(n){ if(n.id===id) n.read=true; }); render();
+    call('readNotice', S.token, id).then(load).catch(function(e){ toast(errText(e),true); load(); });
+  }
+  function openPanel(){ N.open=true; drawPanel(); load(); }
+  function closePanel(){ N.open=false; var o=$('ntcOv'); if(o) o.remove(); }
+  function drawPanel(){
+    var o=$('ntcOv'), draft=null, when=null;
+    if(o){ if($('ntcTxt')){ draft=$('ntcTxt').value; when=$('ntcWhen').value; } }
+    else { o=el('<div class="ntc-ov" id="ntcOv"></div>'); document.body.appendChild(o); o.onclick=function(ev){ if(ev.target===o) closePanel(); }; }
+    var h='<div class="ntc-pn"><h3><span>Хабарлар</span><button class="icon-btn" type="button" id="ntcX" aria-label="Ёпиш">✕</button></h3>';
+    if(N.can) h+='<div style="margin-bottom:12px"><textarea class="inp" id="ntcTxt" maxlength="1000" placeholder="Ходимларга хабар, масалан: Бугун соат 13:00 да ҳамма ходимлар йиғилишга келсин"></textarea><div class="ntc-row"><input class="inp" id="ntcWhen" maxlength="60" placeholder="Вақти (масалан: бугун 13:00)" style="flex:1;min-width:160px"><button class="btn pri" type="button" id="ntcSend">Юбориш</button></div><div class="mut sm" style="margin-top:6px">Хабар сайтга кирган ҳар бир ходимнинг экранида чиқади.</div></div>';
+    if(!N.list.length) h+='<div class="mut" style="padding:10px 0">Ҳозирча хабар йўқ</div>';
+    N.list.forEach(function(n){
+      h+='<div class="ntc-it'+(n.read?'':' un')+'"><div class="tx">'+(n.when?'<b>'+esc(n.when)+'</b> · ':'')+esc(n.text)+'</div><div class="mt">'+esc(n.user)+' · '+esc(tm(n.ts))+'</div>';
+      if(N.can && n.readers){ var rl={}; n.readers.forEach(function(r){ rl[r.login]=1; });
+        var yes=n.readers.map(function(r){ return r.name; }), no=N.users.filter(function(u){ return !rl[u.login]; }).map(function(u){ return u.name; });
+        h+='<div class="mt">✅ Ўқиди ('+yes.length+'): '+esc(yes.join(', ')||'—')+'</div><div class="mt">⏳ Ўқимади ('+no.length+'): '+esc(no.join(', ')||'—')+'</div>'; }
+      h+='<div class="ntc-row">'+(n.read?'':'<button class="btn sm pri" type="button" data-nr="'+esc(n.id)+'">Ўқидим</button>')+(N.can?'<button class="btn sm" type="button" data-nv="'+esc(n.id)+'">Ўчириш</button>':'')+'</div></div>';
+    });
+    h+='</div>'; o.innerHTML=h;
+    $('ntcX').onclick=closePanel;
+    if($('ntcTxt')){ if(draft!==null){ $('ntcTxt').value=draft; $('ntcWhen').value=when; }
+      $('ntcSend').onclick=function(){ var b=this, t=$('ntcTxt').value.trim(); if(!t){ toast('Хабар матнини ёзинг',true); return; }
+        b.disabled=true; call('addNotice', S.token, {text:t, when:$('ntcWhen').value.trim()}).then(function(){ $('ntcTxt').value=''; $('ntcWhen').value=''; toast('Хабар юборилди'); return load(); })
+          .catch(function(e){ toast(errText(e),true); }).then(function(){ if($('ntcSend')) $('ntcSend').disabled=false; }); }; }
+    o.querySelectorAll('[data-nr]').forEach(function(b){ b.onclick=function(){ markRead(b.dataset.nr); }; });
+    o.querySelectorAll('[data-nv]').forEach(function(b){ b.onclick=function(){ if(!confirm('Бу хабар ўчирилсинми?')) return; call('voidNotice', S.token, b.dataset.nv).then(function(){ toast('Ўчирилди'); return load(); }).catch(function(e){ toast(errText(e),true); }); }; });
+  }
+  setInterval(function(){
+    if(S.token && S.me){ if(!N.on){ N.on=true; N.at=Date.now(); load(); } else if(!document.hidden && Date.now()-N.at>90000){ N.at=Date.now(); load(); } }
+    else if(N.on){ N.on=false; N.list=[]; closePanel(); if($('ntcBar')){ $('ntcBar').style.display='none'; } if($('ntcBadge')) $('ntcBadge').style.display='none'; }
+  }, 3000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && N.on && Date.now()-(N.at||0)>15000){ N.at=Date.now(); load(); } });
+})();
+</script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
