@@ -1157,7 +1157,8 @@ function quoteDrawer(f){ try{ quoteData(f); }catch(e){ return toast(errText(e),t
 
 /* ---------- journals ---------- */
 var J = {};
-function jst(kind){ return J[kind] || (J[kind]={from:thisMonth()+'-01', to:today(), q:'', f:{}, st:'all', page:1, per:100}); }
+/* 2026-12-19: бекор қилинган ҳужжатлар рўйхатда кўринмайди (стандарт «Фаол»); керак бўлса Ҳолат → «Бекор қилинган» */
+function jst(kind){ return J[kind] || (J[kind]={from:thisMonth()+'-01', to:today(), q:'', f:{}, st:'act', page:1, per:100}); }
 /* Устун ва фильтр номи: рус тилида — iBox сўзи (ru), бошқа тилда — ўзбекча (t) луғат орқали */
 function cT(k){ return LANG==='ru' && k.ru ? k.ru : k.t; }
 function cTh(k){ return LANG==='ru' && k.ru ? '<span data-noi18n>'+esc(k.ru)+'</span>' : k.t; }
