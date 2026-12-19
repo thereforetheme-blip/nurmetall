@@ -93,6 +93,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 tr.sel td{background:var(--act)!important}
 tr.void td{opacity:.45;text-decoration:line-through}
+/* 2026-12-19: бекор қилинган ёзувлар ҳамма рўйхатда яширин; журналда «Бекор қилинган» ёки «Ҳаммаси» танланса кўринади (.keep) */
+tr.void:not(.keep){display:none!important}
 tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 tr.sub td{font-weight:600;background:var(--soft)}
 td.ind{padding-left:24px;color:var(--muted)}
@@ -1264,7 +1266,7 @@ function drawJTable(kind, list){
   var h=(c.summary&&rows.length?c.summary(rows.filter(function(x){ return !x.void; })):'')+'<div class="tbl"><table class="jt cards"><thead><tr><th>'+(LANG==='ru'?'<span data-noi18n>Номер</span>':'№')+'</th>'+cols.map(function(k){ return '<th'+(k.n?' class="n"':'')+'>'+cTh(k)+'</th>'; }).join('')+'</tr></thead><tbody>';
   if(!pr.length) h+='<tr><td colspan="'+(cols.length+1)+'" class="empty">Ҳужжат топилмади. Санани ёки фильтрни ўзгартириб кўринг.</td></tr>';
   pr.forEach(function(x){
-    h+='<tr class="click'+(x.void?' void':'')+(S.drawer===x.id?' sel':'')+'" data-id="'+esc(x.id)+'"><td>'+noCell(x)+'</td>';
+    h+='<tr class="click'+(x.void?' void'+(st.st!=='act'?' keep':''):'')+(S.drawer===x.id?' sel':'')+'" data-id="'+esc(x.id)+'"><td>'+noCell(x)+'</td>';
     cols.forEach(function(k,i){ var v=k.v(x), html=k.h?k.h(x):(k.n && !k.raw ? (v===''||v==null?'':fmt(v)) : esc(v)); var cl=(k.n?'n ':'')+(k.cl?k.cl(x):'')+mc(k,i); h+='<td class="'+cl+'">'+(k.b?'<b>'+html+'</b>':html)+'</td>'; });
     h+='</tr>';
   });
